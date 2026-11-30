@@ -327,7 +327,26 @@ function renderObjects(q) {
   const maxTot = rows.reduce((m, r) => Math.max(m, r.total), 1);
   const arrow = (k) => objSort.key === k ? (objSort.dir < 0 ? ' &#9662;' : ' &#9652;') : '';
 
-  let html = '<table><thead><tr>' +
+  let html = '';
+  const top10 = DATA.objects.slice(0, 10);
+  const grandTotal = DATA.objects.reduce((a, o) => a + o.total, 0) || 1;
+  if (top10.length) {
+    const colors = ['#569cd6', '#c586c0', '#4ec9b0', '#dcdcaa', '#ce9178', '#6a9955', '#9cdcfe', '#d16969', '#b5cea8', '#808080'];
+    html += '<div class="card" style="margin-bottom:12px;"><div class="card-head"><span class="card-title">Top 10 Consumers (' + fmtShort(grandTotal) + ' total)</span></div>';
+    html += '<div style="display:flex;height:14px;border-radius:4px;overflow:hidden;background:rgba(128,128,128,0.18);margin:6px 0;">';
+    top10.forEach((o, i) => {
+      const pct = (o.total / grandTotal) * 100;
+      html += '<div style="width:' + pct.toFixed(2) + '%;background:' + colors[i % colors.length] + ';" title="' + esc(o.file) + ': ' + fmtBytes(o.total) + ' (' + pct.toFixed(1) + '%)"></div>';
+    });
+    html += '</div><div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;">';
+    top10.forEach((o, i) => {
+      const pct = ((o.total / grandTotal) * 100).toFixed(1);
+      html += '<span class="mono"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + colors[i % colors.length] + ';margin-right:4px;"></span>' + esc(o.file.split('/').pop()) + ' <span class="muted">(' + pct + '%)</span></span>';
+    });
+    html += '</div></div>';
+  }
+
+  html += '<table><thead><tr>' +
     '<th class="sortable" data-sort="file">Object / Archive' + arrow('file') + '</th>' +
     '<th class="sortable num" data-sort="text">Code (.text)' + arrow('text') + '</th>' +
     '<th class="sortable num" data-sort="rodata">.rodata' + arrow('rodata') + '</th>' +
