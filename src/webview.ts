@@ -146,6 +146,8 @@ let DATA = ${payload};
 let activeTab = 'overview';
 let objSort = { key: 'total', dir: -1 };
 let expanded = new Set();
+let regionsCollapsed = false;
+let autoExpandSuppressed = false;
 
 const titleEl = document.getElementById('title');
 const searchEl = document.getElementById('search');
@@ -191,20 +193,25 @@ function renderOverview(q, hideZero) {
   let html = '';
   const realRegions = DATA.regions.filter(r => r.name !== '*default*');
   if (realRegions.length) {
-    html += '<div class="cards">';
-    for (const r of realRegions) {
-      const pct = r.length > 0 ? Math.min(100, (r.used / r.length) * 100) : 0;
-      const cls = pct > 90 ? 'bar-crit' : pct > 75 ? 'bar-warn' : 'bar-ok';
-      const free = Math.max(0, r.length - r.used);
-      html += '<div class="card">' +
-        '<div class="card-head"><span class="card-title mono">' + esc(r.name) + '</span>' +
-        '<span class="card-sub mono">' + hex(r.origin) + ' (' + fmtShort(r.length) + ') ' + esc(r.attributes) + '</span></div>' +
-        '<div class="bar-bg"><div class="bar-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
-        '<div class="card-head" style="margin:0;"><span class="mono">' + fmtShort(r.used) + ' used (' + pct.toFixed(1) + '%)</span>' +
-        '<span class="card-sub mono">' + fmtShort(free) + ' free</span></div>' +
-      '</div>';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+      '<button id="toggleRegionsBtn" type="button">' + (regionsCollapsed ? '&#9656; ' : '&#9662; ') + 'Memory Regions (' + realRegions.length + ')</button>' +
+    '</div>';
+    if (!regionsCollapsed) {
+      html += '<div class="cards">';
+      for (const r of realRegions) {
+        const pct = r.length > 0 ? Math.min(100, (r.used / r.length) * 100) : 0;
+        const cls = pct > 90 ? 'bar-crit' : pct > 75 ? 'bar-warn' : 'bar-ok';
+        const free = Math.max(0, r.length - r.used);
+        html += '<div class="card">' +
+          '<div class="card-head"><span class="card-title mono">' + esc(r.name) + '</span>' +
+          '<span class="card-sub mono">' + hex(r.origin) + ' (' + fmtShort(r.length) + ') ' + esc(r.attributes) + '</span></div>' +
+          '<div class="bar-bg"><div class="bar-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+          '<div class="card-head" style="margin:0;"><span class="mono">' + fmtShort(r.used) + ' used (' + pct.toFixed(1) + '%)</span>' +
+          '<span class="card-sub mono">' + fmtShort(free) + ' free</span></div>' +
+        '</div>';
+      }
+      html += '</div>';
     }
-    html += '</div>';
   }
 
   const secs = DATA.outputSections.filter(s => {
@@ -218,6 +225,14 @@ function renderOverview(q, hideZero) {
     );
   });
 
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;">' +
+    '<span class="muted">Output Sections (' + secs.length + ')</span>' +
+    '<span style="display:inline-flex;gap:6px;">' +
+      '<button id="expandAllBtn" type="button">Expand All</button>' +
+      '<button id="collapseAllBtn" type="button">Collapse All</button>' +
+    '</span>' +
+  '</div>';
+
   html += '<table><thead><tr>' +
     '<th>Output Section</th><th>Region</th><th class="num">VMA</th><th class="num">LMA</th><th class="num">Size</th><th class="num">Inputs</th>' +
     '</tr></thead><tbody>';
@@ -225,7 +240,7 @@ function renderOverview(q, hideZero) {
   for (let idx = 0; idx < secs.length; idx++) {
     const s = secs[idx];
     const key = s.name + '@' + s.addr;
-    const isOpen = expanded.has(key) || (q.length > 0 && secs.length <= 20);
+    const isOpen = expanded.has(key) || (!autoExpandSuppressed && q.length > 0 && secs.length <= 20);
     html += '<tr class="sec-row" data-sec="' + esc(key) + '">' +
       '<td class="mono sec-name">' + (isOpen ? '&#9662; ' : '&#9656; ') + esc(s.name) + '</td>' +
       '<td>' + (s.region ? '<span class="pill mono">' + esc(s.region) + '</span>' : '<span class="muted">-</span>') + '</td>' +
@@ -377,10 +392,27 @@ tabsEl.addEventListener('click', (e) => {
 });
 
 contentEl.addEventListener('click', (e) => {
+  if (e.target.closest('#toggleRegionsBtn')) {
+    regionsCollapsed = !regionsCollapsed;
+    render();
+    return;
+  }
+  if (e.target.closest('#expandAllBtn')) {
+    autoExpandSuppressed = false;
+    contentEl.querySelectorAll('tr[data-sec]').forEach(tr => expanded.add(tr.dataset.sec));
+    render();
+    return;
+  }
+  if (e.target.closest('#collapseAllBtn')) {
+    expanded.clear();
+    autoExpandSuppressed = true;
+    render();
+    return;
+  }
   const secRow = e.target.closest('tr[data-sec]');
   if (secRow) {
     const k = secRow.dataset.sec;
-    if (expanded.has(k)) expanded.delete(k);
+    if (expanded.has(k)) { expanded.delete(k); autoExpandSuppressed = true; }
     else expanded.add(k);
     render();
     return;
@@ -394,7 +426,7 @@ contentEl.addEventListener('click', (e) => {
   }
 });
 
-searchEl.addEventListener('input', render);
+searchEl.addEventListener('input', () => { autoExpandSuppressed = false; render(); });
 hideZeroEl.addEventListener('change', render);
 document.getElementById('openRawBtn').addEventListener('click', () => {
   if (vscode) vscode.postMessage({ type: 'openRaw' });
