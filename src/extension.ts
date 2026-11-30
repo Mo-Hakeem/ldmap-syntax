@@ -152,8 +152,38 @@ class MapViewProvider implements vscode.CustomReadonlyEditorProvider {
     await load();
 
     const msgSub = webviewPanel.webview.onDidReceiveMessage(async (msg) => {
-      if (msg && msg.type === 'openRaw') {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'openRaw') {
         await vscode.commands.executeCommand('vscode.openWith', document.uri, 'default');
+      } else if (msg.type === 'copy' && typeof msg.text === 'string') {
+        await vscode.env.clipboard.writeText(msg.text);
+      } else if (msg.type === 'exportFile' && typeof msg.content === 'string') {
+        const ext = msg.ext === 'json' ? 'json' : 'csv';
+        const target = await vscode.window.showSaveDialog({
+          defaultUri: vscode.Uri.file(fsPath + '.' + ext),
+          filters: { [ext.toUpperCase()]: [ext] },
+        });
+        if (target) {
+          await vscode.workspace.fs.writeFile(target, Buffer.from(msg.content, 'utf8'));
+          void vscode.window.showInformationMessage(`Exported ${target.fsPath}`);
+        }
+      } else if (msg.type === 'pickBaseline') {
+        const picked = await vscode.window.showOpenDialog({
+          canSelectMany: false,
+          filters: { 'Linker Map': ['map'] },
+        });
+        if (picked && picked[0]) {
+          try {
+            const bRaw = await vscode.workspace.fs.readFile(picked[0]);
+            const bParsed = parseLinkerMap(Buffer.from(bRaw).toString('utf8'));
+            void webviewPanel.webview.postMessage({
+              type: 'baseline',
+              payload: { fileName: path.basename(picked[0].fsPath), ...bParsed },
+            });
+          } catch (err) {
+            void vscode.window.showErrorMessage(`Failed to parse baseline: ${String(err)}`);
+          }
+        }
       }
     });
 

@@ -125,7 +125,19 @@ export function getMapWebviewContent(parsed: ParsedMap, fileName: string): strin
     background: var(--vscode-textLink-foreground, #569cd6); vertical-align: middle;
   }
   .muted { color: var(--vscode-descriptionForeground, #888); }
-  .right { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; }
+  .right { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; }
+  .copyable { cursor: pointer; }
+  .copyable:hover { text-decoration: underline; }
+  .delta-up { color: #f48771; font-size: 11px; margin-left: 4px; }
+  .delta-dn { color: #89d185; font-size: 11px; margin-left: 4px; }
+  #toast {
+    position: fixed; bottom: 18px; right: 18px; padding: 4px 10px;
+    background: var(--vscode-notifications-background, #333);
+    color: var(--vscode-notifications-foreground, #fff);
+    border: 1px solid var(--vscode-focusBorder, #007fd4);
+    border-radius: 3px; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  }
+  #toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -134,15 +146,20 @@ export function getMapWebviewContent(parsed: ParsedMap, fileName: string): strin
   <input id="search" type="text" placeholder="Filter sections, objects, symbols...">
   <label><input type="checkbox" id="hideZero" checked> Hide 0-size &amp; debug</label>
   <span class="right">
+    <button id="diffBtn" type="button">Compare Baseline</button>
+    <button id="expCsvBtn" type="button">Export CSV</button>
+    <button id="expJsonBtn" type="button">Export JSON</button>
     <button id="openRawBtn" type="button" title="View raw syntax-highlighted .map text">Open Raw Text</button>
   </span>
 </div>
 <div id="tabs"></div>
 <div id="content"></div>
+<div id="toast"></div>
 
 <script>
 const vscode = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : null;
 let DATA = ${payload};
+let BASE = null;
 let activeTab = 'overview';
 let objSort = { key: 'total', dir: -1 };
 let expanded = new Set();
@@ -154,6 +171,19 @@ const searchEl = document.getElementById('search');
 const hideZeroEl = document.getElementById('hideZero');
 const tabsEl = document.getElementById('tabs');
 const contentEl = document.getElementById('content');
+const toastEl = document.getElementById('toast');
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1400);
+}
+function fmtDelta(d) {
+  if (!d) return '';
+  const sign = d > 0 ? '+' : '';
+  return '<span class="' + (d > 0 ? 'delta-up' : 'delta-dn') + ' mono">(' + sign + d.toLocaleString() + ' B)</span>';
+}
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -198,15 +228,17 @@ function renderOverview(q, hideZero) {
     '</div>';
     if (!regionsCollapsed) {
       html += '<div class="cards">';
+      const baseRegMap = BASE ? new Map(BASE.regions.map(x => [x.name, x.used])) : null;
       for (const r of realRegions) {
         const pct = r.length > 0 ? Math.min(100, (r.used / r.length) * 100) : 0;
         const cls = pct > 90 ? 'bar-crit' : pct > 75 ? 'bar-warn' : 'bar-ok';
         const free = Math.max(0, r.length - r.used);
+        const diff = baseRegMap && baseRegMap.has(r.name) ? fmtDelta(r.used - baseRegMap.get(r.name)) : '';
         html += '<div class="card">' +
           '<div class="card-head"><span class="card-title mono">' + esc(r.name) + '</span>' +
-          '<span class="card-sub mono">' + hex(r.origin) + ' (' + fmtShort(r.length) + ') ' + esc(r.attributes) + '</span></div>' +
+          '<span class="card-sub mono"><span class="copyable" data-copy="' + hex(r.origin) + '">' + hex(r.origin) + '</span> (' + fmtShort(r.length) + ') ' + esc(r.attributes) + '</span></div>' +
           '<div class="bar-bg"><div class="bar-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
-          '<div class="card-head" style="margin:0;"><span class="mono">' + fmtShort(r.used) + ' used (' + pct.toFixed(1) + '%)</span>' +
+          '<div class="card-head" style="margin:0;"><span class="mono">' + fmtShort(r.used) + ' used (' + pct.toFixed(1) + '%)' + diff + '</span>' +
           '<span class="card-sub mono">' + fmtShort(free) + ' free</span></div>' +
         '</div>';
       }
@@ -237,16 +269,18 @@ function renderOverview(q, hideZero) {
     '<th>Output Section</th><th>Region</th><th class="num">VMA</th><th class="num">LMA</th><th class="num">Size</th><th class="num">Inputs</th>' +
     '</tr></thead><tbody>';
 
+  const baseSecMap = BASE ? new Map(BASE.outputSections.map(x => [x.name, x.size])) : null;
   for (let idx = 0; idx < secs.length; idx++) {
     const s = secs[idx];
     const key = s.name + '@' + s.addr;
     const isOpen = expanded.has(key) || (!autoExpandSuppressed && q.length > 0 && secs.length <= 20);
+    const diff = baseSecMap && baseSecMap.has(s.name) ? fmtDelta(s.size - baseSecMap.get(s.name)) : '';
     html += '<tr class="sec-row" data-sec="' + esc(key) + '">' +
       '<td class="mono sec-name">' + (isOpen ? '&#9662; ' : '&#9656; ') + esc(s.name) + '</td>' +
       '<td>' + (s.region ? '<span class="pill mono">' + esc(s.region) + '</span>' : '<span class="muted">-</span>') + '</td>' +
-      '<td class="num mono addr">' + hex(s.addr) + '</td>' +
+      '<td class="num mono addr copyable" data-copy="' + hex(s.addr) + '">' + hex(s.addr) + '</td>' +
       '<td class="num mono muted">' + (s.lma !== undefined ? hex(s.lma) : '-') + '</td>' +
-      '<td class="num mono">' + fmtBytes(s.size) + '</td>' +
+      '<td class="num mono">' + fmtBytes(s.size) + diff + '</td>' +
       '<td class="num muted">' + s.inputs.length + '</td>' +
     '</tr>';
 
@@ -303,15 +337,17 @@ function renderObjects(q) {
     '<th>Share</th>' +
     '</tr></thead><tbody>';
 
+  const baseObjMap = BASE ? new Map(BASE.objects.map(x => [x.file, x.total])) : null;
   for (const o of rows) {
     const w = Math.max(2, Math.round((o.total / maxTot) * 120));
+    const diff = baseObjMap && baseObjMap.has(o.file) ? fmtDelta(o.total - baseObjMap.get(o.file)) : '';
     html += '<tr>' +
       '<td class="mono">' + esc(o.file) + '</td>' +
       '<td class="num mono">' + o.text.toLocaleString() + '</td>' +
       '<td class="num mono">' + o.rodata.toLocaleString() + '</td>' +
       '<td class="num mono">' + o.data.toLocaleString() + '</td>' +
       '<td class="num mono">' + o.bss.toLocaleString() + '</td>' +
-      '<td class="num mono"><strong>' + fmtBytes(o.total) + '</strong></td>' +
+      '<td class="num mono"><strong>' + fmtBytes(o.total) + '</strong>' + diff + '</td>' +
       '<td><span class="mini-bar" style="width:' + w + 'px"></span></td>' +
     '</tr>';
   }
@@ -327,8 +363,8 @@ function renderSymbols(q) {
   html += '<table><thead><tr><th class="num">Address</th><th>Symbol</th><th>Section</th><th class="num">Section Size</th><th>Object File</th></tr></thead><tbody>';
   for (const s of rows.slice(0, 2000)) {
     html += '<tr>' +
-      '<td class="num mono addr">' + hex(s.addr) + '</td>' +
-      '<td class="mono"><strong>' + esc(s.name) + '</strong></td>' +
+      '<td class="num mono addr copyable" data-copy="' + hex(s.addr) + '">' + hex(s.addr) + '</td>' +
+      '<td class="mono copyable" data-copy="' + esc(s.name) + '"><strong>' + esc(s.name) + '</strong></td>' +
       '<td class="mono sec-name">' + esc(s.section) + '</td>' +
       '<td class="num mono">' + s.size.toLocaleString() + ' B</td>' +
       '<td class="mono muted">' + esc(s.file) + '</td>' +
@@ -392,6 +428,13 @@ tabsEl.addEventListener('click', (e) => {
 });
 
 contentEl.addEventListener('click', (e) => {
+  const cp = e.target.closest('[data-copy]');
+  if (cp) {
+    e.stopPropagation();
+    if (vscode) vscode.postMessage({ type: 'copy', text: cp.dataset.copy });
+    showToast('Copied ' + cp.dataset.copy);
+    return;
+  }
   if (e.target.closest('#toggleRegionsBtn')) {
     regionsCollapsed = !regionsCollapsed;
     render();
@@ -426,6 +469,18 @@ contentEl.addEventListener('click', (e) => {
   }
 });
 
+document.getElementById('diffBtn').addEventListener('click', () => {
+  if (vscode) vscode.postMessage({ type: 'pickBaseline' });
+});
+document.getElementById('expCsvBtn').addEventListener('click', () => {
+  const lines = ['File,Code,Rodata,Data,Bss,Other,Total'];
+  for (const o of DATA.objects) lines.push([JSON.stringify(o.file), o.text, o.rodata, o.data, o.bss, o.other, o.total].join(','));
+  if (vscode) vscode.postMessage({ type: 'exportFile', ext: 'csv', content: lines.join('\\n') });
+});
+document.getElementById('expJsonBtn').addEventListener('click', () => {
+  if (vscode) vscode.postMessage({ type: 'exportFile', ext: 'json', content: JSON.stringify(DATA, null, 2) });
+});
+
 searchEl.addEventListener('input', () => { autoExpandSuppressed = false; render(); });
 hideZeroEl.addEventListener('change', render);
 document.getElementById('openRawBtn').addEventListener('click', () => {
@@ -436,6 +491,10 @@ window.addEventListener('message', (e) => {
   const msg = e.data;
   if (msg && msg.type === 'update' && msg.payload) {
     DATA = msg.payload;
+    render();
+  } else if (msg && msg.type === 'baseline' && msg.payload) {
+    BASE = msg.payload;
+    showToast('Comparing against ' + BASE.fileName);
     render();
   }
 });
