@@ -88,16 +88,16 @@ function findRegion(regions: MemoryRegion[], addr: number): string {
 
 function classifyBucket(outName: string, inName: string): 'text' | 'rodata' | 'data' | 'bss' | 'other' {
   const i = inName.toLowerCase();
-  if (i.startsWith('.rodata')) return 'rodata';
-  if (i.startsWith('.text') || i.startsWith('.isr_vector') || i.startsWith('.fixed_vectors') || i.startsWith('.application_vectors') || i.startsWith('.init') || i.startsWith('.fini') || i.includes('_code')) return 'text';
-  if (i.startsWith('.data') || i.startsWith('.ram_from_')) return 'data';
-  if (i.startsWith('.bss') || i === 'common' || i.startsWith('.noinit') || i.startsWith('.stack') || i.startsWith('.heap')) return 'bss';
+  if (i.startsWith('.rodata') || i.startsWith('.const')) return 'rodata';
+  if (i.startsWith('.text') || i.startsWith('.isr_vector') || i.startsWith('.intvecs') || i.startsWith('.resetvecs') || i.startsWith('.fixed_vectors') || i.startsWith('.application_vectors') || i.startsWith('.init') || i.startsWith('.fini') || i.includes('_code')) return 'text';
+  if (i.startsWith('.data') || i.startsWith('.cinit') || i.startsWith('.pinit') || i.startsWith('.ram_from_')) return 'data';
+  if (i.startsWith('.bss') || i.startsWith('.ebss') || i === 'common' || i.startsWith('.noinit') || i.startsWith('.stack') || i.startsWith('.heap') || i.startsWith('.esysmem')) return 'bss';
 
   const o = outName.toLowerCase();
-  if (o.startsWith('.rodata')) return 'rodata';
-  if (o.startsWith('.text') || o.includes('readonly') || o.includes('vectors')) return 'text';
-  if (o.startsWith('.data') || o.includes('ram_from_')) return 'data';
-  if (o.startsWith('.bss') || o.includes('zero') || o.includes('noinit') || o.includes('stack') || o.includes('heap')) return 'bss';
+  if (o.startsWith('.rodata') || o.startsWith('.const')) return 'rodata';
+  if (o.startsWith('.text') || o.includes('readonly') || o.includes('vectors') || o.startsWith('.intvecs') || o.startsWith('.resetvecs')) return 'text';
+  if (o.startsWith('.data') || o.startsWith('.cinit') || o.startsWith('.pinit') || o.includes('ram_from_')) return 'data';
+  if (o.startsWith('.bss') || o.startsWith('.ebss') || o.includes('zero') || o.includes('noinit') || o.includes('stack') || o.includes('heap')) return 'bss';
   return 'other';
 }
 
@@ -107,7 +107,180 @@ function isAllocatableOutputSection(sec: OutputSection): boolean {
   return true;
 }
 
+function buildObjectSummaries(outputSections: OutputSection[]): ObjectSummary[] {
+  const objMap = new Map<string, ObjectSummary>();
+  for (const sec of outputSections) {
+    if (!isAllocatableOutputSection(sec)) continue;
+    for (const inp of sec.inputs) {
+      if (inp.size === 0) continue;
+      const bucket = classifyBucket(sec.name, inp.name);
+      const key = inp.file;
+      let obj = objMap.get(key);
+      if (!obj) {
+        obj = { file: key, text: 0, rodata: 0, data: 0, bss: 0, other: 0, total: 0, count: 0 };
+        objMap.set(key, obj);
+      }
+      obj[bucket] += inp.size;
+      obj.total += inp.size;
+      obj.count += 1;
+    }
+  }
+  return Array.from(objMap.values()).sort((a, b) => b.total - a.total);
+}
+
+function parseTiMap(lines: string[]): ParsedMap {
+  const regions: MemoryRegion[] = [];
+  const outputSections: OutputSection[] = [];
+  const symbols: MapSymbol[] = [];
+
+  type TiPhase = 'none' | 'memory' | 'sections' | 'symbols';
+  let phase: TiPhase = 'none';
+  let currentOut: OutputSection | null = null;
+  let pendingOutName: string | null = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+
+    if (trimmed === 'MEMORY CONFIGURATION') {
+      phase = 'memory';
+      continue;
+    }
+    if (trimmed === 'SECTION ALLOCATION MAP') {
+      phase = 'sections';
+      currentOut = null;
+      pendingOutName = null;
+      continue;
+    }
+    if (trimmed.startsWith('GLOBAL SYMBOLS: SORTED ALPHABETICALLY')) {
+      phase = 'symbols';
+      continue;
+    }
+    if (trimmed.startsWith('GLOBAL SYMBOLS: SORTED BY') ||
+        trimmed === 'SEGMENT ALLOCATION MAP' ||
+        trimmed.startsWith('MODULE SUMMARY')) {
+      phase = 'none';
+      continue;
+    }
+
+    if (!trimmed || /^[-=]+$/.test(trimmed)) continue;
+
+    if (phase === 'memory') {
+      if (/^name\s+origin\s+length/i.test(trimmed)) continue;
+      const m = /^\s*([A-Za-z_.$][A-Za-z0-9_.$]*)\s+([0-9a-fA-F]{8,16})\s+([0-9a-fA-F]{8,16})\s+([0-9a-fA-F]{8,16})\s+([0-9a-fA-F]{8,16})(?:\s+([RWXI\s]+?))?(?:\s+[0-9a-fA-F]+)?\s*$/.exec(raw);
+      if (m) {
+        regions.push({
+          name: m[1],
+          origin: parseHex(m[2]),
+          length: parseHex(m[3]),
+          used: parseHex(m[4]),
+          attributes: (m[6] || '').replace(/\s+/g, ''),
+        });
+      }
+      continue;
+    }
+
+    if (phase === 'sections') {
+      if (/^output\s+attributes/i.test(trimmed) || /^section\s+page\s+origin/i.test(trimmed)) continue;
+
+      // Output section on one line: .text   0   000000f0   00002340   ...
+      const outM = /^([A-Za-z_.$][A-Za-z0-9_.*$-]*)\s+(\d+)\s+([0-9a-fA-F]{8,16})\s+([0-9a-fA-F]{8,16})(?:\s+(.*))?$/.exec(raw);
+      if (outM) {
+        const addr = parseHex(outM[3]);
+        const size = parseHex(outM[4]);
+        currentOut = {
+          name: outM[1],
+          addr,
+          size,
+          region: findRegion(regions, addr),
+          inputs: [],
+        };
+        outputSections.push(currentOut);
+        pendingOutName = null;
+        continue;
+      }
+
+      // Wrapped output section name at col 0
+      if (/^([A-Za-z_.$][A-Za-z0-9_.*$-]*)\s*$/.test(raw)) {
+        pendingOutName = trimmed;
+        continue;
+      }
+
+      // Continuation of wrapped output section:    0    000000f0    00002340
+      if (pendingOutName) {
+        const contM = /^\s+(\d+)\s+([0-9a-fA-F]{8,16})\s+([0-9a-fA-F]{8,16})(?:\s+(.*))?$/.exec(raw);
+        if (contM) {
+          const addr = parseHex(contM[2]);
+          const size = parseHex(contM[3]);
+          currentOut = {
+            name: pendingOutName,
+            addr,
+            size,
+            region: findRegion(regions, addr),
+            inputs: [],
+          };
+          outputSections.push(currentOut);
+          pendingOutName = null;
+          continue;
+        }
+        pendingOutName = null;
+      }
+
+      // Input section line:     000000f0    00000410     driverlib.a : dl_gpio.o (.text.DL_GPIO_init)
+      const inM = /^\s+([0-9a-fA-F]{8,16})\s+([0-9a-fA-F]{8,16})\s+(.+)$/.exec(raw);
+      if (inM && currentOut) {
+        const addr = parseHex(inM[1]);
+        const size = parseHex(inM[2]);
+        const desc = inM[3].trim();
+        if (desc.startsWith('--HOLE--')) {
+          currentOut.inputs.push({ name: '*fill*', addr, size, file: '*fill*', isFill: true, symbols: [] });
+        } else {
+          // Match: "archive.a : member.o (.sec)" or "file.o (.sec)" or "(.common:sym)"
+          const parM = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(desc);
+          let file = parM ? parM[1].trim() : desc;
+          const secName = parM ? parM[2].trim() : currentOut.name;
+          file = file.replace(/\s+:\s+/, '(') + (file.includes(' : ') ? ')' : '');
+          if (!file) file = currentOut.name;
+          currentOut.inputs.push({ name: secName, addr, size, file, isFill: false, symbols: [] });
+        }
+      }
+      continue;
+    }
+
+    if (phase === 'symbols') {
+      if (/^address\s+name/i.test(trimmed)) continue;
+      const symM = /^\s*([0-9a-fA-F]{8,16})\s+(\S+)\s*$/.exec(raw);
+      if (symM) {
+        const addr = parseHex(symM[1]);
+        const name = symM[2];
+        const sec = outputSections.find((s) => s.size > 0 && addr >= s.addr && addr < s.addr + s.size);
+        symbols.push({
+          name,
+          addr,
+          section: sec ? sec.name : '',
+          file: '',
+          size: 0,
+        });
+      }
+    }
+  }
+
+  return {
+    regions,
+    outputSections,
+    objects: buildObjectSummaries(outputSections),
+    symbols,
+    discarded: [],
+    archiveMembers: [],
+    crossRefs: [],
+    discardedBytes: 0,
+  };
+}
+
 export function parseLinkerMap(text: string): ParsedMap {
+  if (text.includes('SECTION ALLOCATION MAP') || text.includes('MEMORY CONFIGURATION')) {
+    return parseTiMap(text.split(/\r?\n/));
+  }
   const lines = text.split(/\r?\n/);
   const regions: MemoryRegion[] = [];
   const outputSections: OutputSection[] = [];
@@ -422,26 +595,7 @@ export function parseLinkerMap(text: string): ParsedMap {
     }
   }
 
-  // Aggregate per-object breakdown (allocatable sections only)
-  const objMap = new Map<string, ObjectSummary>();
-  for (const sec of outputSections) {
-    if (!isAllocatableOutputSection(sec)) continue;
-    for (const inp of sec.inputs) {
-      if (inp.size === 0) continue;
-      const bucket = classifyBucket(sec.name, inp.name);
-      const key = inp.file;
-      let obj = objMap.get(key);
-      if (!obj) {
-        obj = { file: key, text: 0, rodata: 0, data: 0, bss: 0, other: 0, total: 0, count: 0 };
-        objMap.set(key, obj);
-      }
-      obj[bucket] += inp.size;
-      obj.total += inp.size;
-      obj.count += 1;
-    }
-  }
-
-  const objects = Array.from(objMap.values()).sort((a, b) => b.total - a.total);
+  const objects = buildObjectSummaries(outputSections);
   const discardedBytes = discarded.reduce((acc, d) => acc + d.size, 0);
 
   return {

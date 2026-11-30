@@ -1,6 +1,6 @@
 # MemMap — Linker Map Analyzer
 
-Syntax highlighting, outline symbols, and size hover for GNU LD linker map files (`.map`).
+Syntax highlighting, outline symbols, size hover, and an interactive **Linker Map Analyzer** for **GNU LD** and **TI ARM Clang** (`.map`) linker map files.
 
 ## Features
 
