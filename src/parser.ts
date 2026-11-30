@@ -277,9 +277,251 @@ function parseTiMap(lines: string[]): ParsedMap {
   };
 }
 
+function parseHexClean(s: string): number {
+  return parseInt(s.replace(/['H\s]/gi, ''), 16);
+}
+
+function parseIarMap(lines: string[]): ParsedMap {
+  const regions: MemoryRegion[] = [];
+  const outputSections: OutputSection[] = [];
+  const symbols: MapSymbol[] = [];
+
+  type IarPhase = 'none' | 'placement' | 'entry';
+  let phase: IarPhase = 'none';
+  let currentOut: OutputSection | null = null;
+
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('*** PLACEMENT SUMMARY')) {
+      phase = 'placement';
+      continue;
+    }
+    if (trimmed.startsWith('*** ENTRY LIST')) {
+      phase = 'entry';
+      continue;
+    }
+    if (trimmed.startsWith('*** ')) {
+      phase = 'none';
+      continue;
+    }
+    if (!trimmed || /^[-=]+$/.test(trimmed)) continue;
+
+    if (phase === 'placement') {
+      // Region hint: "P1":  place in [from 0x08000000 to 0x0803ffff] { ... };
+      const regM = /^"([^"]+)"\s*:\s*place\s+in\s+\[from\s+(0x[0-9a-fA-F']+)\s+to\s+(0x[0-9a-fA-F']+)\]/i.exec(trimmed);
+      if (regM) {
+        const start = parseHexClean(regM[2]);
+        const end = parseHexClean(regM[3]);
+        if (end >= start) {
+          regions.push({ name: regM[1], origin: start, length: end - start + 1, attributes: '', used: 0 });
+        }
+        continue;
+      }
+      // Group header: "P1":                                         0x4a20
+      const grpM = /^"([^"]+)"\s*:\s*(0x[0-9a-fA-F']+)?\s*$/.exec(trimmed);
+      if (grpM) {
+        currentOut = {
+          name: grpM[1],
+          addr: 0,
+          size: grpM[2] ? parseHexClean(grpM[2]) : 0,
+          region: grpM[1],
+          inputs: [],
+        };
+        outputSections.push(currentOut);
+        continue;
+      }
+      // Input section: .text  ro code  0x08000180  0x1200  main.o [1]
+      const inM = /^\s*(\S+)\s+(ro code|ro data|const|rw data|zero|uninit|inited)\s+(0x[0-9a-fA-F']+)\s+(0x[0-9a-fA-F']+)\s+(.+)$/i.exec(raw);
+      if (inM) {
+        const addr = parseHexClean(inM[3]);
+        const size = parseHexClean(inM[4]);
+        const obj = inM[5].replace(/\s+\[\d+\]\s*$/, '').trim();
+        if (!currentOut) {
+          currentOut = { name: inM[1], addr, size: 0, region: findRegion(regions, addr), inputs: [] };
+          outputSections.push(currentOut);
+        } else if (currentOut.addr === 0) {
+          currentOut.addr = addr;
+        }
+        currentOut.inputs.push({ name: inM[1], addr, size, file: obj, isFill: false, symbols: [] });
+        continue;
+      }
+      // Fill line: -  0x08001580  0x4  <fill>
+      const fillM = /^\s*-\s+(0x[0-9a-fA-F']+)\s+(0x[0-9a-fA-F']+)\s+<fill>/i.exec(raw);
+      if (fillM && currentOut) {
+        currentOut.inputs.push({
+          name: '*fill*',
+          addr: parseHexClean(fillM[1]),
+          size: parseHexClean(fillM[2]),
+          file: '*fill*',
+          isFill: true,
+          symbols: [],
+        });
+      }
+      continue;
+    }
+
+    if (phase === 'entry') {
+      const symM = /^\s*(\S+)\s+(0x[0-9a-fA-F']+)\s+(0x[0-9a-fA-F']+)?\s+(?:Code|Data)\s+\S+\s+(.+)$/i.exec(raw);
+      if (symM) {
+        const addr = parseHexClean(symM[2]);
+        const size = symM[3] ? parseHexClean(symM[3]) : 0;
+        const file = symM[4].replace(/\s+\[\d+\]\s*$/, '').trim();
+        symbols.push({ name: symM[1], addr, size, section: '', file });
+      }
+    }
+  }
+
+  for (const r of regions) {
+    const grp = outputSections.find((s) => s.name === r.name);
+    if (grp) r.used = grp.size;
+  }
+
+  return {
+    regions,
+    outputSections,
+    objects: buildObjectSummaries(outputSections),
+    symbols,
+    discarded: [],
+    archiveMembers: [],
+    crossRefs: [],
+    discardedBytes: 0,
+  };
+}
+
+function parseKeilMap(lines: string[]): ParsedMap {
+  const regions: MemoryRegion[] = [];
+  const outputSections: OutputSection[] = [];
+  const symbols: MapSymbol[] = [];
+
+  type KeilPhase = 'none' | 'memmap' | 'symbols';
+  let phase: KeilPhase = 'none';
+  let currentOut: OutputSection | null = null;
+
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('Memory Map of the image')) {
+      phase = 'memmap';
+      continue;
+    }
+    if (trimmed === 'Global Symbols' || trimmed === 'Local Symbols') {
+      phase = 'symbols';
+      continue;
+    }
+    if (trimmed.startsWith('Image component sizes') || trimmed.startsWith('Section Cross References')) {
+      phase = 'none';
+      continue;
+    }
+    if (!trimmed) continue;
+
+    if (phase === 'memmap') {
+      const execM = /Execution Region\s+(\S+)\s+\([^)]*Exec base:\s*(0x[0-9a-fA-F]+),\s*Load base:\s*(0x[0-9a-fA-F]+),\s*Size:\s*(0x[0-9a-fA-F]+),\s*Max:\s*(0x[0-9a-fA-F]+)/i.exec(trimmed);
+      if (execM) {
+        const origin = parseHex(execM[2]);
+        const lma = parseHex(execM[3]);
+        const size = parseHex(execM[4]);
+        const max = parseHex(execM[5]);
+        regions.push({ name: execM[1], origin, length: max, attributes: '', used: size });
+        currentOut = { name: execM[1], addr: origin, size, lma: lma !== origin ? lma : undefined, region: execM[1], inputs: [] };
+        outputSections.push(currentOut);
+        continue;
+      }
+      // Input: 0x08000188   0x08000188   0x00000008   Code   RO   1234  * .text  main.o
+      const inM = /^\s*(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(Code|Data|Zero)\s+(RO|RW|ZI)\s+\d+\s+\*?\s*(\S+)\s+(.+)$/i.exec(raw);
+      if (inM && currentOut) {
+        currentOut.inputs.push({
+          name: inM[6],
+          addr: parseHex(inM[1]),
+          size: parseHex(inM[3]),
+          file: inM[7].trim(),
+          isFill: false,
+          symbols: [],
+        });
+        continue;
+      }
+      const padM = /^\s*(0x[0-9a-fA-F]+)\s+(?:0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+PAD\b/i.exec(raw);
+      if (padM && currentOut) {
+        currentOut.inputs.push({ name: '*fill*', addr: parseHex(padM[1]), size: parseHex(padM[2]), file: '*fill*', isFill: true, symbols: [] });
+      }
+      continue;
+    }
+
+    if (phase === 'symbols') {
+      const symM = /^\s*(\S+)\s+(0x[0-9a-fA-F]+)\s+(?:Thumb Code|ARM Code|Data|Number)\s+(\d+)\s+(.+)$/i.exec(raw);
+      if (symM) {
+        symbols.push({
+          name: symM[1],
+          addr: parseHex(symM[2]),
+          size: parseInt(symM[3], 10),
+          section: '',
+          file: symM[4].trim(),
+        });
+      }
+    }
+  }
+
+  return {
+    regions,
+    outputSections,
+    objects: buildObjectSummaries(outputSections),
+    symbols,
+    discarded: [],
+    archiveMembers: [],
+    crossRefs: [],
+    discardedBytes: 0,
+  };
+}
+
+function parseMsvcMap(lines: string[]): ParsedMap {
+  const outputSections: OutputSection[] = [];
+  const symbols: MapSymbol[] = [];
+  let baseAddr = 0;
+
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    const baseM = /Preferred load address is\s+([0-9a-fA-F]+)/i.exec(trimmed);
+    if (baseM) {
+      baseAddr = parseHex(baseM[1]);
+      continue;
+    }
+    // Section: 0001:00000000 00012340H .text$mn                CODE
+    const secM = /^\s*([0-9a-fA-F]{4}):([0-9a-fA-F]{8})\s+([0-9a-fA-F]+)H\s+(\S+)\s+(\S+)/i.exec(raw);
+    if (secM) {
+      const addr = baseAddr + parseHex(secM[2]);
+      const size = parseHex(secM[3]);
+      outputSections.push({ name: secM[4], addr, size, region: secM[5], inputs: [] });
+      continue;
+    }
+    // Public symbol: 0001:00000010    _main                         0000000140001010 f     main.obj
+    const symM = /^\s*[0-9a-fA-F]{4}:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8,16})\s+(?:f\s+|i\s+)*(\S+)\s*$/i.exec(raw);
+    if (symM) {
+      symbols.push({ name: symM[1], addr: parseHex(symM[2]), size: 0, section: '', file: symM[3] });
+    }
+  }
+
+  return {
+    regions: [],
+    outputSections,
+    objects: [],
+    symbols,
+    discarded: [],
+    archiveMembers: [],
+    crossRefs: [],
+    discardedBytes: 0,
+  };
+}
+
 export function parseLinkerMap(text: string): ParsedMap {
   if (text.includes('SECTION ALLOCATION MAP') || text.includes('MEMORY CONFIGURATION')) {
     return parseTiMap(text.split(/\r?\n/));
+  }
+  if (text.includes('*** PLACEMENT SUMMARY') || text.includes('IAR ELF Linker')) {
+    return parseIarMap(text.split(/\r?\n/));
+  }
+  if (text.includes('Memory Map of the image') || text.includes('ARM Linker')) {
+    return parseKeilMap(text.split(/\r?\n/));
+  }
+  if (text.includes('Preferred load address is') || /Start\s+Length\s+Name\s+Class/.test(text)) {
+    return parseMsvcMap(text.split(/\r?\n/));
   }
   const lines = text.split(/\r?\n/);
   const regions: MemoryRegion[] = [];
