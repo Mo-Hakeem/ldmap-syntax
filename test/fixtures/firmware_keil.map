@@ -1,0 +1,110 @@
+Image Symbol Table
+
+Memory Map of the image
+
+Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00012000, Max: 0x00040000)
+ 0x08000080   0x08000080   0x00000080   Code   RO   1000  * .text  driver0.o
+ 0x08000180   0x08000180   0x000000c0   Code   RO   1001  * .text  driver1.o
+ 0x08000280   0x08000280   0x00000100   Code   RO   1002  * .text  driver2.o
+ 0x08000380   0x08000380   0x00000140   Code   RO   1003  * .text  driver3.o
+ 0x08000480   0x08000480   0x00000180   Code   RO   1004  * .text  driver4.o
+ 0x08000580   0x08000580   0x000001c0   Code   RO   1005  * .text  driver5.o
+ 0x08000680   0x08000680   0x00000200   Code   RO   1006  * .text  driver6.o
+ 0x08000780   0x08000780   0x00000240   Code   RO   1007  * .text  driver7.o
+ 0x08000880   0x08000880   0x00000280   Code   RO   1008  * .text  driver8.o
+ 0x08000980   0x08000980   0x000002c0   Code   RO   1009  * .text  driver9.o
+ 0x08001080   0x08001080   0x00000300   Code   RO   1010  * .text  driver10.o
+ 0x08001180   0x08001180   0x00000340   Code   RO   1011  * .text  driver11.o
+ 0x08001280   0x08001280   0x00000380   Code   RO   1012  * .text  driver12.o
+ 0x08001380   0x08001380   0x000003c0   Code   RO   1013  * .text  driver13.o
+ 0x08001480   0x08001480   0x00000400   Code   RO   1014  * .text  driver14.o
+ 0x08001580   0x08001580   0x00000440   Code   RO   1015  * .text  driver15.o
+ 0x08001680   0x08001680   0x00000480   Code   RO   1016  * .text  driver16.o
+ 0x08001780   0x08001780   0x000004c0   Code   RO   1017  * .text  driver17.o
+ 0x08001580   0x08001580   0x00000004   PAD    -    1   .text  main.o
+Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x08012000, Size: 0x00008000, Max: 0x00020000)
+ 0x20000000   0x20000000   0x00000100   Data   RW   2000  .data  app0.o
+ 0x20000100   0x20000100   0x00000150   Data   RW   2001  .data  app1.o
+ 0x20000200   0x20000200   0x000001a0   Data   RW   2002  .data  app2.o
+ 0x20000300   0x20000300   0x000001f0   Data   RW   2003  .data  app3.o
+ 0x20000400   0x20000400   0x00000240   Data   RW   2004  .data  app4.o
+ 0x20000500   0x20000500   0x00000290   Data   RW   2005  .data  app5.o
+ 0x20000600   0x20000600   0x000002e0   Data   RW   2006  .data  app6.o
+ 0x20000700   0x20000700   0x00000330   Data   RW   2007  .data  app7.o
+ 0x20000800   0x20000800   0x00000380   Data   RW   2008  .data  app8.o
+ 0x20000900   0x20000900   0x000003d0   Data   RW   2009  .data  app9.o
+ 0x20001000   0x20001000   0x00000420   Data   RW   2010  .data  app10.o
+ 0x20001100   0x20001100   0x00000470   Data   RW   2011  .data  app11.o
+
+Global Symbols
+
+sym_0 0x08000080 ARM Code 16 driver0.o
+sym_1 0x08000180 ARM Code 24 driver1.o
+sym_2 0x08000280 ARM Code 32 driver2.o
+sym_3 0x08000380 ARM Code 40 driver3.o
+sym_4 0x08000480 ARM Code 16 driver4.o
+sym_5 0x08000580 ARM Code 24 driver5.o
+sym_6 0x08000680 ARM Code 32 driver6.o
+sym_7 0x08000780 ARM Code 40 driver7.o
+sym_8 0x08000880 ARM Code 16 driver8.o
+sym_9 0x08000980 ARM Code 24 driver9.o
+sym_10 0x08001080 ARM Code 32 driver10.o
+sym_11 0x08001180 ARM Code 40 driver11.o
+sym_12 0x08001280 ARM Code 16 driver0.o
+sym_13 0x08001380 ARM Code 24 driver1.o
+sym_14 0x08001480 ARM Code 32 driver2.o
+sym_15 0x08001580 ARM Code 40 driver3.o
+sym_16 0x08001680 ARM Code 16 driver4.o
+sym_17 0x08001780 ARM Code 24 driver5.o
+sym_18 0x08001880 ARM Code 32 driver6.o
+sym_19 0x08001980 ARM Code 40 driver7.o
+sym_20 0x08000080 ARM Code 16 driver8.o
+sym_21 0x08000180 ARM Code 24 driver9.o
+sym_22 0x08000280 ARM Code 32 driver10.o
+sym_23 0x08000380 ARM Code 40 driver11.o
+sym_24 0x08000480 ARM Code 16 driver0.o
+sym_25 0x08000580 ARM Code 24 driver1.o
+sym_26 0x08000680 ARM Code 32 driver2.o
+sym_27 0x08000780 ARM Code 40 driver3.o
+sym_28 0x08000880 ARM Code 16 driver4.o
+sym_29 0x08000980 ARM Code 24 driver5.o
+sym_30 0x08001080 ARM Code 32 driver6.o
+sym_31 0x08001180 ARM Code 40 driver7.o
+sym_32 0x08001280 ARM Code 16 driver8.o
+sym_33 0x08001380 ARM Code 24 driver9.o
+sym_34 0x08001480 ARM Code 32 driver10.o
+sym_35 0x08001580 ARM Code 40 driver11.o
+sym_36 0x08001680 ARM Code 16 driver0.o
+sym_37 0x08001780 ARM Code 24 driver1.o
+sym_38 0x08001880 ARM Code 32 driver2.o
+sym_39 0x08001980 ARM Code 40 driver3.o
+sym_40 0x08000080 ARM Code 16 driver4.o
+sym_41 0x08000180 ARM Code 24 driver5.o
+sym_42 0x08000280 ARM Code 32 driver6.o
+sym_43 0x08000380 ARM Code 40 driver7.o
+sym_44 0x08000480 ARM Code 16 driver8.o
+sym_45 0x08000580 ARM Code 24 driver9.o
+sym_46 0x08000680 ARM Code 32 driver10.o
+sym_47 0x08000780 ARM Code 40 driver11.o
+sym_48 0x08000880 ARM Code 16 driver0.o
+sym_49 0x08000980 ARM Code 24 driver1.o
+sym_50 0x08001080 ARM Code 32 driver2.o
+sym_51 0x08001180 ARM Code 40 driver3.o
+sym_52 0x08001280 ARM Code 16 driver4.o
+sym_53 0x08001380 ARM Code 24 driver5.o
+sym_54 0x08001480 ARM Code 32 driver6.o
+sym_55 0x08001580 ARM Code 40 driver7.o
+sym_56 0x08001680 ARM Code 16 driver8.o
+sym_57 0x08001780 ARM Code 24 driver9.o
+sym_58 0x08001880 ARM Code 32 driver10.o
+sym_59 0x08001980 ARM Code 40 driver11.o
+sym_60 0x08000080 ARM Code 16 driver0.o
+sym_61 0x08000180 ARM Code 24 driver1.o
+sym_62 0x08000280 ARM Code 32 driver2.o
+sym_63 0x08000380 ARM Code 40 driver3.o
+sym_64 0x08000480 ARM Code 16 driver4.o
+sym_65 0x08000580 ARM Code 24 driver5.o
+sym_66 0x08000680 ARM Code 32 driver6.o
+sym_67 0x08000780 ARM Code 40 driver7.o
+sym_68 0x08000880 ARM Code 16 driver8.o
+sym_69 0x08000980 ARM Code 24 driver9.o

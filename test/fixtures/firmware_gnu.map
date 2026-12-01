@@ -1,0 +1,713 @@
+Archive member included to satisfy reference by file (symbol)
+
+libdrv0.a
+    driver_app.o (DRV_Init_0)
+libdrv1.a
+    driver_app.o (DRV_Init_1)
+libdrv2.a
+    driver_app.o (DRV_Init_2)
+libdrv3.a
+    driver_app.o (DRV_Init_3)
+libdrv4.a
+    driver_app.o (DRV_Init_4)
+libdrv5.a
+    driver_app.o (DRV_Init_5)
+libdrv6.a
+    driver_app.o (DRV_Init_6)
+libdrv7.a
+    driver_app.o (DRV_Init_7)
+libdrv8.a
+    driver_app.o (DRV_Init_8)
+libdrv9.a
+    driver_app.o (DRV_Init_9)
+libdrv10.a
+    driver_app.o (DRV_Init_10)
+libdrv11.a
+    driver_app.o (DRV_Init_11)
+Allocating common symbols
+
+Common symbol       size             file
+g_common_0 0x00000040 driver_common.o
+g_common_1 0x00000080 driver_common.o
+g_common_2 0x000000c0 driver_common.o
+g_common_3 0x00000100 driver_common.o
+g_common_4 0x00000140 driver_common.o
+g_common_5 0x00000180 driver_common.o
+g_common_6 0x000001c0 driver_common.o
+g_common_7 0x00000200 driver_common.o
+g_common_8 0x00000040 driver_common.o
+g_common_9 0x00000080 driver_common.o
+g_common_10 0x000000c0 driver_common.o
+g_common_11 0x00000100 driver_common.o
+g_common_12 0x00000140 driver_common.o
+g_common_13 0x00000180 driver_common.o
+g_common_14 0x000001c0 driver_common.o
+g_common_15 0x00000200 driver_common.o
+g_common_16 0x00000040 driver_common.o
+g_common_17 0x00000080 driver_common.o
+g_common_18 0x000000c0 driver_common.o
+g_common_19 0x00000100 driver_common.o
+g_common_20 0x00000140 driver_common.o
+g_common_21 0x00000180 driver_common.o
+g_common_22 0x000001c0 driver_common.o
+g_common_23 0x00000200 driver_common.o
+g_common_24 0x00000040 driver_common.o
+g_common_25 0x00000080 driver_common.o
+g_common_26 0x000000c0 driver_common.o
+g_common_27 0x00000100 driver_common.o
+g_common_28 0x00000140 driver_common.o
+g_common_29 0x00000180 driver_common.o
+g_common_30 0x000001c0 driver_common.o
+g_common_31 0x00000200 driver_common.o
+g_common_32 0x00000040 driver_common.o
+g_common_33 0x00000080 driver_common.o
+g_common_34 0x000000c0 driver_common.o
+g_common_35 0x00000100 driver_common.o
+g_common_36 0x00000140 driver_common.o
+g_common_37 0x00000180 driver_common.o
+g_common_38 0x000001c0 driver_common.o
+g_common_39 0x00000200 driver_common.o
+g_common_40 0x00000040 driver_common.o
+g_common_41 0x00000080 driver_common.o
+g_common_42 0x000000c0 driver_common.o
+g_common_43 0x00000100 driver_common.o
+g_common_44 0x00000140 driver_common.o
+g_common_45 0x00000180 driver_common.o
+g_common_46 0x000001c0 driver_common.o
+g_common_47 0x00000200 driver_common.o
+g_common_48 0x00000040 driver_common.o
+g_common_49 0x00000080 driver_common.o
+g_common_50 0x000000c0 driver_common.o
+g_common_51 0x00000100 driver_common.o
+g_common_52 0x00000140 driver_common.o
+g_common_53 0x00000180 driver_common.o
+g_common_54 0x000001c0 driver_common.o
+g_common_55 0x00000200 driver_common.o
+g_common_56 0x00000040 driver_common.o
+g_common_57 0x00000080 driver_common.o
+g_common_58 0x000000c0 driver_common.o
+g_common_59 0x00000100 driver_common.o
+g_common_60 0x00000140 driver_common.o
+g_common_61 0x00000180 driver_common.o
+g_common_62 0x000001c0 driver_common.o
+g_common_63 0x00000200 driver_common.o
+g_common_64 0x00000040 driver_common.o
+g_common_65 0x00000080 driver_common.o
+g_common_66 0x000000c0 driver_common.o
+g_common_67 0x00000100 driver_common.o
+g_common_68 0x00000140 driver_common.o
+g_common_69 0x00000180 driver_common.o
+g_common_70 0x000001c0 driver_common.o
+g_common_71 0x00000200 driver_common.o
+g_common_72 0x00000040 driver_common.o
+g_common_73 0x00000080 driver_common.o
+g_common_74 0x000000c0 driver_common.o
+g_common_75 0x00000100 driver_common.o
+g_common_76 0x00000140 driver_common.o
+g_common_77 0x00000180 driver_common.o
+g_common_78 0x000001c0 driver_common.o
+g_common_79 0x00000200 driver_common.o
+g_common_80 0x00000040 driver_common.o
+g_common_81 0x00000080 driver_common.o
+g_common_82 0x000000c0 driver_common.o
+g_common_83 0x00000100 driver_common.o
+g_common_84 0x00000140 driver_common.o
+g_common_85 0x00000180 driver_common.o
+g_common_86 0x000001c0 driver_common.o
+g_common_87 0x00000200 driver_common.o
+g_common_88 0x00000040 driver_common.o
+g_common_89 0x00000080 driver_common.o
+Discarded input sections
+
+.text.dead_0 0x00000000 0x00000020 driver_dead.o
+.text.dead_1 0x00000000 0x00000030 driver_dead.o
+.text.dead_2 0x00000000 0x00000040 driver_dead.o
+.text.dead_3 0x00000000 0x00000050 driver_dead.o
+.text.dead_4 0x00000000 0x00000060 driver_dead.o
+.text.dead_5 0x00000000 0x00000070 driver_dead.o
+.text.dead_6 0x00000000 0x00000020 driver_dead.o
+.text.dead_7 0x00000000 0x00000030 driver_dead.o
+.text.dead_8 0x00000000 0x00000040 driver_dead.o
+.text.dead_9 0x00000000 0x00000050 driver_dead.o
+.text.dead_10 0x00000000 0x00000060 driver_dead.o
+.text.dead_11 0x00000000 0x00000070 driver_dead.o
+.text.dead_12 0x00000000 0x00000020 driver_dead.o
+.text.dead_13 0x00000000 0x00000030 driver_dead.o
+.text.dead_14 0x00000000 0x00000040 driver_dead.o
+.text.dead_15 0x00000000 0x00000050 driver_dead.o
+.text.dead_16 0x00000000 0x00000060 driver_dead.o
+.text.dead_17 0x00000000 0x00000070 driver_dead.o
+.text.dead_18 0x00000000 0x00000020 driver_dead.o
+.text.dead_19 0x00000000 0x00000030 driver_dead.o
+.text.dead_20 0x00000000 0x00000040 driver_dead.o
+.text.dead_21 0x00000000 0x00000050 driver_dead.o
+.text.dead_22 0x00000000 0x00000060 driver_dead.o
+.text.dead_23 0x00000000 0x00000070 driver_dead.o
+.text.dead_24 0x00000000 0x00000020 driver_dead.o
+.text.dead_25 0x00000000 0x00000030 driver_dead.o
+.text.dead_26 0x00000000 0x00000040 driver_dead.o
+.text.dead_27 0x00000000 0x00000050 driver_dead.o
+.text.dead_28 0x00000000 0x00000060 driver_dead.o
+.text.dead_29 0x00000000 0x00000070 driver_dead.o
+.text.dead_30 0x00000000 0x00000020 driver_dead.o
+.text.dead_31 0x00000000 0x00000030 driver_dead.o
+.text.dead_32 0x00000000 0x00000040 driver_dead.o
+.text.dead_33 0x00000000 0x00000050 driver_dead.o
+.text.dead_34 0x00000000 0x00000060 driver_dead.o
+.text.dead_35 0x00000000 0x00000070 driver_dead.o
+.text.dead_36 0x00000000 0x00000020 driver_dead.o
+.text.dead_37 0x00000000 0x00000030 driver_dead.o
+.text.dead_38 0x00000000 0x00000040 driver_dead.o
+.text.dead_39 0x00000000 0x00000050 driver_dead.o
+.text.dead_40 0x00000000 0x00000060 driver_dead.o
+.text.dead_41 0x00000000 0x00000070 driver_dead.o
+.text.dead_42 0x00000000 0x00000020 driver_dead.o
+.text.dead_43 0x00000000 0x00000030 driver_dead.o
+.text.dead_44 0x00000000 0x00000040 driver_dead.o
+.text.dead_45 0x00000000 0x00000050 driver_dead.o
+.text.dead_46 0x00000000 0x00000060 driver_dead.o
+.text.dead_47 0x00000000 0x00000070 driver_dead.o
+.text.dead_48 0x00000000 0x00000020 driver_dead.o
+.text.dead_49 0x00000000 0x00000030 driver_dead.o
+.text.dead_50 0x00000000 0x00000040 driver_dead.o
+.text.dead_51 0x00000000 0x00000050 driver_dead.o
+.text.dead_52 0x00000000 0x00000060 driver_dead.o
+.text.dead_53 0x00000000 0x00000070 driver_dead.o
+.text.dead_54 0x00000000 0x00000020 driver_dead.o
+.text.dead_55 0x00000000 0x00000030 driver_dead.o
+.text.dead_56 0x00000000 0x00000040 driver_dead.o
+.text.dead_57 0x00000000 0x00000050 driver_dead.o
+.text.dead_58 0x00000000 0x00000060 driver_dead.o
+.text.dead_59 0x00000000 0x00000070 driver_dead.o
+Memory Configuration
+
+Name Origin Length Attributes
+FLASH 0x08000000 0x00100000 xr
+RAM 0x20000000 0x00040000 xrw
+Linker script and memory map
+
+.text 0x08000000 0x000062a2
+ .text.reset 0x08000000 0x00000400 driver_startup.o
+    0x08000000                Reset_Handler
+    0x08000040                SystemInit
+ .text.main 0x08000400 0x00000800 driver_app.o
+    0x08000400                main
+    0x08000500                app_task
+ .text.mod00 0x08000c00 0x00000100 driver_mod00.o
+    0x08000c00                App_Task_0
+ .text.mod01 0x08000d00 0x00000125 driver_mod01.o
+    0x08000d00                App_Task_1
+ .text.mod02 0x08000e25 0x0000014a driver_mod02.o
+    0x08000e25                App_Task_2
+ .text.mod03 0x08000f6f 0x0000016f driver_mod03.o
+    0x08000f6f                App_Task_3
+ .text.mod04 0x080010de 0x00000194 driver_mod04.o
+    0x080010de                App_Task_4
+ .text.mod05 0x08001272 0x000001b9 driver_mod05.o
+    0x08001272                App_Task_5
+ .text.mod06 0x0800142b 0x000001de driver_mod06.o
+    0x0800142b                App_Task_6
+ .text.mod07 0x08001609 0x00000203 driver_mod07.o
+    0x08001609                App_Task_7
+ .text.mod08 0x0800180c 0x00000228 driver_mod08.o
+    0x0800180c                App_Task_8
+ .text.mod09 0x08001a34 0x0000024d driver_mod09.o
+    0x08001a34                App_Task_9
+ .text.mod10 0x08001c81 0x00000272 driver_mod10.o
+    0x08001c81                App_Task_10
+ .text.mod11 0x08001ef3 0x00000297 driver_mod11.o
+    0x08001ef3                App_Task_11
+ .text.mod12 0x0800218a 0x000002bc driver_mod12.o
+    0x0800218a                App_Task_12
+ .text.mod13 0x08002446 0x000002e1 driver_mod13.o
+    0x08002446                App_Task_13
+ .text.mod14 0x08002727 0x00000306 driver_mod14.o
+    0x08002727                App_Task_14
+ .text.mod15 0x08002a2d 0x0000032b driver_mod15.o
+    0x08002a2d                App_Task_15
+ .text.mod16 0x08002d58 0x00000350 driver_mod16.o
+    0x08002d58                App_Task_16
+ .text.mod17 0x080030a8 0x00000375 driver_mod17.o
+    0x080030a8                App_Task_17
+ .text.mod18 0x0800341d 0x0000039a driver_mod18.o
+    0x0800341d                App_Task_18
+ .text.mod19 0x080037b7 0x000003bf driver_mod19.o
+    0x080037b7                App_Task_19
+ .text.mod20 0x08003b76 0x000003e4 driver_mod20.o
+    0x08003b76                App_Task_20
+ .text.mod21 0x08003f5a 0x00000409 driver_mod21.o
+    0x08003f5a                App_Task_21
+ .text.mod22 0x08004363 0x0000042e driver_mod22.o
+    0x08004363                App_Task_22
+ .text.mod23 0x08004791 0x00000453 driver_mod23.o
+    0x08004791                App_Task_23
+ .text.mod24 0x08004be4 0x00000478 driver_mod24.o
+    0x08004be4                App_Task_24
+ .text.mod25 0x0800505c 0x0000049d driver_mod25.o
+    0x0800505c                App_Task_25
+ .text.mod26 0x080054f9 0x000004c2 driver_mod26.o
+    0x080054f9                App_Task_26
+ .text.mod27 0x080059bb 0x000004e7 driver_mod27.o
+    0x080059bb                App_Task_27
+ .text.uart 0x08005ea2 0x00000300 libdrv0.a(member0.o)
+    0x08005ea2                UART_Init
+ *fill* 0x080061a2 0x00000100
+.rodata 0x08007000 0x00001d56
+ .rodata.str0 0x08007000 0x00000080 driver_ro0.o
+    0x08007000                k_string_table_0
+ .rodata.str1 0x08007080 0x000000b5 driver_ro1.o
+    0x08007080                k_string_table_1
+ .rodata.str2 0x08007135 0x000000ea driver_ro2.o
+    0x08007135                k_string_table_2
+ .rodata.str3 0x0800721f 0x0000011f driver_ro3.o
+    0x0800721f                k_string_table_3
+ .rodata.str4 0x0800733e 0x00000154 driver_ro4.o
+    0x0800733e                k_string_table_4
+ .rodata.str5 0x08007492 0x00000189 driver_ro5.o
+    0x08007492                k_string_table_5
+ .rodata.str6 0x0800761b 0x000001be driver_ro6.o
+    0x0800761b                k_string_table_6
+ .rodata.str7 0x080077d9 0x000001f3 driver_ro7.o
+    0x080077d9                k_string_table_7
+ .rodata.str8 0x080079cc 0x00000228 driver_ro8.o
+    0x080079cc                k_string_table_8
+ .rodata.str9 0x08007bf4 0x0000025d driver_ro9.o
+    0x08007bf4                k_string_table_9
+ .rodata.str10 0x08007e51 0x00000092 driver_ro10.o
+    0x08007e51                k_string_table_10
+ .rodata.str11 0x08007ee3 0x000000c7 driver_ro11.o
+    0x08007ee3                k_string_table_11
+ .rodata.str12 0x08007faa 0x000000fc driver_ro12.o
+    0x08007faa                k_string_table_12
+ .rodata.str13 0x080080a6 0x00000131 driver_ro13.o
+    0x080080a6                k_string_table_13
+ .rodata.str14 0x080081d7 0x00000166 driver_ro14.o
+    0x080081d7                k_string_table_14
+ .rodata.str15 0x0800833d 0x0000019b driver_ro15.o
+    0x0800833d                k_string_table_15
+ .rodata.str16 0x080084d8 0x000001d0 driver_ro16.o
+    0x080084d8                k_string_table_16
+ .rodata.str17 0x080086a8 0x00000205 driver_ro17.o
+    0x080086a8                k_string_table_17
+ .rodata.str18 0x080088ad 0x0000023a driver_ro18.o
+    0x080088ad                k_string_table_18
+ .rodata.str19 0x08008ae7 0x0000026f driver_ro19.o
+    0x08008ae7                k_string_table_19
+.data 0x20000000 0x00002368 load address 0x08020000
+ .data 0x20000000 0x00000100 driver_data0.o
+    0x20000000                g_state_0
+ .sdata 0x20000100 0x00000143 driver_data1.o
+    0x20000100                g_state_1
+ .data.blob02 0x20000243 0x00000186 driver_data2.o
+    0x20000243                g_state_2
+ .data.blob03 0x200003c9 0x000001c9 driver_data3.o
+    0x200003c9                g_state_3
+ .data.blob04 0x20000592 0x0000020c driver_data4.o
+    0x20000592                g_state_4
+ .data.blob05 0x2000079e 0x0000024f driver_data5.o
+    0x2000079e                g_state_5
+ .data.blob06 0x200009ed 0x00000292 driver_data6.o
+    0x200009ed                g_state_6
+ .data.blob07 0x20000c7f 0x000002d5 driver_data7.o
+    0x20000c7f                g_state_7
+ .data.blob08 0x20000f54 0x00000318 driver_data8.o
+    0x20000f54                g_state_8
+ .data.blob09 0x2000126c 0x0000035b driver_data9.o
+    0x2000126c                g_state_9
+ .data.blob10 0x200015c7 0x0000039e driver_data10.o
+    0x200015c7                g_state_10
+ .data.blob11 0x20001965 0x000003e1 driver_data11.o
+    0x20001965                g_state_11
+ .data.blob12 0x20001d46 0x00000124 driver_data12.o
+    0x20001d46                g_state_12
+ .data.blob13 0x20001e6a 0x00000167 driver_data13.o
+    0x20001e6a                g_state_13
+ .data.blob14 0x20001fd1 0x000001aa driver_data14.o
+    0x20001fd1                g_state_14
+ .data.blob15 0x2000217b 0x000001ed driver_data15.o
+    0x2000217b                g_state_15
+.bss 0x20003000 0x0000b000
+ .bss 0x20003000 0x00008000 driver_bss.o
+    0x20003000                g_buffer_0
+    0x20004000                g_buffer_1
+ .sbss 0x2000b000 0x00002000 driver_scratch.o
+    0x2000b000                g_scratch
+ .noinit 0x2000d000 0x00001000 driver_noinit.o
+.debug_info 0x00000000 0x00004000
+Cross Reference Table
+
+Symbol    File
+Reset_Handler    driver_0.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_1.o
+    driver_app.o
+App_Task_2    driver_2.o
+    driver_app.o
+Driver_UART_3    driver_3.o
+    driver_app.o
+    isr_dispatch.o
+g_state_4    driver_4.o
+    driver_app.o
+k_string_table_5    driver_5.o
+    driver_app.o
+Reset_Handler    driver_6.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_7.o
+    driver_app.o
+App_Task_8    driver_8.o
+    driver_app.o
+Driver_UART_9    driver_9.o
+    driver_app.o
+    isr_dispatch.o
+g_state_10    driver_10.o
+    driver_app.o
+k_string_table_1    driver_11.o
+    driver_app.o
+Reset_Handler    driver_12.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_13.o
+    driver_app.o
+App_Task_14    driver_14.o
+    driver_app.o
+Driver_UART_15    driver_15.o
+    driver_app.o
+    isr_dispatch.o
+g_state_16    driver_16.o
+    driver_app.o
+k_string_table_7    driver_17.o
+    driver_app.o
+Reset_Handler    driver_18.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_19.o
+    driver_app.o
+App_Task_20    driver_20.o
+    driver_app.o
+Driver_UART_1    driver_21.o
+    driver_app.o
+    isr_dispatch.o
+g_state_2    driver_22.o
+    driver_app.o
+k_string_table_3    driver_23.o
+    driver_app.o
+Reset_Handler    driver_0.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_1.o
+    driver_app.o
+App_Task_26    driver_2.o
+    driver_app.o
+Driver_UART_7    driver_3.o
+    driver_app.o
+    isr_dispatch.o
+g_state_8    driver_4.o
+    driver_app.o
+k_string_table_9    driver_5.o
+    driver_app.o
+Reset_Handler    driver_6.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_7.o
+    driver_app.o
+App_Task_2    driver_8.o
+    driver_app.o
+Driver_UART_13    driver_9.o
+    driver_app.o
+    isr_dispatch.o
+g_state_14    driver_10.o
+    driver_app.o
+k_string_table_5    driver_11.o
+    driver_app.o
+Reset_Handler    driver_12.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_13.o
+    driver_app.o
+App_Task_8    driver_14.o
+    driver_app.o
+Driver_UART_19    driver_15.o
+    driver_app.o
+    isr_dispatch.o
+g_state_0    driver_16.o
+    driver_app.o
+k_string_table_1    driver_17.o
+    driver_app.o
+Reset_Handler    driver_18.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_19.o
+    driver_app.o
+App_Task_14    driver_20.o
+    driver_app.o
+Driver_UART_5    driver_21.o
+    driver_app.o
+    isr_dispatch.o
+g_state_6    driver_22.o
+    driver_app.o
+k_string_table_7    driver_23.o
+    driver_app.o
+Reset_Handler    driver_0.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_1.o
+    driver_app.o
+App_Task_20    driver_2.o
+    driver_app.o
+Driver_UART_11    driver_3.o
+    driver_app.o
+    isr_dispatch.o
+g_state_12    driver_4.o
+    driver_app.o
+k_string_table_3    driver_5.o
+    driver_app.o
+Reset_Handler    driver_6.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_7.o
+    driver_app.o
+App_Task_26    driver_8.o
+    driver_app.o
+Driver_UART_17    driver_9.o
+    driver_app.o
+    isr_dispatch.o
+g_state_18    driver_10.o
+    driver_app.o
+k_string_table_9    driver_11.o
+    driver_app.o
+Reset_Handler    driver_12.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_13.o
+    driver_app.o
+App_Task_2    driver_14.o
+    driver_app.o
+Driver_UART_3    driver_15.o
+    driver_app.o
+    isr_dispatch.o
+g_state_4    driver_16.o
+    driver_app.o
+k_string_table_5    driver_17.o
+    driver_app.o
+Reset_Handler    driver_18.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_19.o
+    driver_app.o
+App_Task_8    driver_20.o
+    driver_app.o
+Driver_UART_9    driver_21.o
+    driver_app.o
+    isr_dispatch.o
+g_state_10    driver_22.o
+    driver_app.o
+k_string_table_1    driver_23.o
+    driver_app.o
+Reset_Handler    driver_0.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_1.o
+    driver_app.o
+App_Task_14    driver_2.o
+    driver_app.o
+Driver_UART_15    driver_3.o
+    driver_app.o
+    isr_dispatch.o
+g_state_16    driver_4.o
+    driver_app.o
+k_string_table_7    driver_5.o
+    driver_app.o
+Reset_Handler    driver_6.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_7.o
+    driver_app.o
+App_Task_20    driver_8.o
+    driver_app.o
+Driver_UART_1    driver_9.o
+    driver_app.o
+    isr_dispatch.o
+g_state_2    driver_10.o
+    driver_app.o
+k_string_table_3    driver_11.o
+    driver_app.o
+Reset_Handler    driver_12.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_13.o
+    driver_app.o
+App_Task_26    driver_14.o
+    driver_app.o
+Driver_UART_7    driver_15.o
+    driver_app.o
+    isr_dispatch.o
+g_state_8    driver_16.o
+    driver_app.o
+k_string_table_9    driver_17.o
+    driver_app.o
+Reset_Handler    driver_18.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_19.o
+    driver_app.o
+App_Task_2    driver_20.o
+    driver_app.o
+Driver_UART_13    driver_21.o
+    driver_app.o
+    isr_dispatch.o
+g_state_14    driver_22.o
+    driver_app.o
+k_string_table_5    driver_23.o
+    driver_app.o
+Reset_Handler    driver_0.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_1.o
+    driver_app.o
+App_Task_8    driver_2.o
+    driver_app.o
+Driver_UART_19    driver_3.o
+    driver_app.o
+    isr_dispatch.o
+g_state_0    driver_4.o
+    driver_app.o
+k_string_table_1    driver_5.o
+    driver_app.o
+Reset_Handler    driver_6.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_7.o
+    driver_app.o
+App_Task_14    driver_8.o
+    driver_app.o
+Driver_UART_5    driver_9.o
+    driver_app.o
+    isr_dispatch.o
+g_state_6    driver_10.o
+    driver_app.o
+k_string_table_7    driver_11.o
+    driver_app.o
+Reset_Handler    driver_12.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_13.o
+    driver_app.o
+App_Task_20    driver_14.o
+    driver_app.o
+Driver_UART_11    driver_15.o
+    driver_app.o
+    isr_dispatch.o
+g_state_12    driver_16.o
+    driver_app.o
+k_string_table_3    driver_17.o
+    driver_app.o
+Reset_Handler    driver_18.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_19.o
+    driver_app.o
+App_Task_26    driver_20.o
+    driver_app.o
+Driver_UART_17    driver_21.o
+    driver_app.o
+    isr_dispatch.o
+g_state_18    driver_22.o
+    driver_app.o
+k_string_table_9    driver_23.o
+    driver_app.o
+Reset_Handler    driver_0.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_1.o
+    driver_app.o
+App_Task_2    driver_2.o
+    driver_app.o
+Driver_UART_3    driver_3.o
+    driver_app.o
+    isr_dispatch.o
+g_state_4    driver_4.o
+    driver_app.o
+k_string_table_5    driver_5.o
+    driver_app.o
+Reset_Handler    driver_6.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_7.o
+    driver_app.o
+App_Task_8    driver_8.o
+    driver_app.o
+Driver_UART_9    driver_9.o
+    driver_app.o
+    isr_dispatch.o
+g_state_10    driver_10.o
+    driver_app.o
+k_string_table_1    driver_11.o
+    driver_app.o
+Reset_Handler    driver_12.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_13.o
+    driver_app.o
+App_Task_14    driver_14.o
+    driver_app.o
+Driver_UART_15    driver_15.o
+    driver_app.o
+    isr_dispatch.o
+g_state_16    driver_16.o
+    driver_app.o
+k_string_table_7    driver_17.o
+    driver_app.o
+Reset_Handler    driver_18.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_19.o
+    driver_app.o
+App_Task_20    driver_20.o
+    driver_app.o
+Driver_UART_1    driver_21.o
+    driver_app.o
+    isr_dispatch.o
+g_state_2    driver_22.o
+    driver_app.o
+k_string_table_3    driver_23.o
+    driver_app.o
+Reset_Handler    driver_0.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_1.o
+    driver_app.o
+App_Task_26    driver_2.o
+    driver_app.o
+Driver_UART_7    driver_3.o
+    driver_app.o
+    isr_dispatch.o
+g_state_8    driver_4.o
+    driver_app.o
+k_string_table_9    driver_5.o
+    driver_app.o
+Reset_Handler    driver_6.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_7.o
+    driver_app.o
+App_Task_2    driver_8.o
+    driver_app.o
+Driver_UART_13    driver_9.o
+    driver_app.o
+    isr_dispatch.o
+g_state_14    driver_10.o
+    driver_app.o
+k_string_table_5    driver_11.o
+    driver_app.o
+Reset_Handler    driver_12.o
+    driver_app.o
+    isr_dispatch.o
+main    driver_13.o
+    driver_app.o
+App_Task_8    driver_14.o
+    driver_app.o
+Driver_UART_19    driver_15.o
+    driver_app.o
+    isr_dispatch.o

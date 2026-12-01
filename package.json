@@ -79,7 +79,7 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "watch": "tsc -watch -p ./", "test": "npm run compile && node --test test/"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

@@ -1,0 +1,139 @@
+TI ARM Clang Linker Map
+
+MEMORY CONFIGURATION
+
+name          origin        length        used         unused       attributes
+FLASH         08000000     00100000     00012000     000EE000     RX
+RAM           20000000     00040000     00008000     00038000     RW
+
+SECTION ALLOCATION MAP
+
+output    attributes  section   page    origin      length
+.text      0          000000f0   00002340
+    080000000    00000080     driverlib.a : dl_drv0.o (.text.DRV_0)
+    080000100    000000c0     driverlib.a : dl_drv1.o (.text.DRV_1)
+    080000200    00000100     driverlib.a : dl_drv2.o (.text.DRV_2)
+    080000300    00000140     driverlib.a : dl_drv3.o (.text.DRV_3)
+    080000400    00000180     driverlib.a : dl_drv4.o (.text.DRV_4)
+    080000500    000001c0     driverlib.a : dl_drv5.o (.text.DRV_5)
+    080000600    00000200     driverlib.a : dl_drv6.o (.text.DRV_6)
+    080000700    00000240     driverlib.a : dl_drv7.o (.text.DRV_7)
+    080000800    00000280     driverlib.a : dl_drv8.o (.text.DRV_8)
+    080000900    000002c0     driverlib.a : dl_drv9.o (.text.DRV_9)
+    080001000    00000300     driverlib.a : dl_drv10.o (.text.DRV_10)
+    080001100    00000340     driverlib.a : dl_drv11.o (.text.DRV_11)
+    080001200    00000380     driverlib.a : dl_drv12.o (.text.DRV_12)
+    080001300    000003c0     driverlib.a : dl_drv13.o (.text.DRV_13)
+    080001400    00000400     driverlib.a : dl_drv14.o (.text.DRV_14)
+    080001500    00000440     driverlib.a : dl_drv15.o (.text.DRV_15)
+    080001600    00000480     driverlib.a : dl_drv16.o (.text.DRV_16)
+    080001700    000004c0     driverlib.a : dl_drv17.o (.text.DRV_17)
+    08001200    00000100     --HOLE--
+.rodata    0          08003000   00001000
+    080030000    00000040     app.o (.rodata.cfg_0)
+    080030100    00000060     app.o (.rodata.cfg_1)
+    080030200    00000080     app.o (.rodata.cfg_2)
+    080030300    000000a0     app.o (.rodata.cfg_3)
+    080030400    000000c0     app.o (.rodata.cfg_4)
+    080030500    000000e0     app.o (.rodata.cfg_5)
+    080030600    00000100     app.o (.rodata.cfg_6)
+    080030700    00000120     app.o (.rodata.cfg_7)
+    080030800    00000140     app.o (.rodata.cfg_8)
+    080030900    00000160     app.o (.rodata.cfg_9)
+.data      0          20000000   00002000
+    20000000    00000080     app.o (.data.state_0)
+    20000100    000000b0     app.o (.data.state_1)
+    20000200    000000e0     app.o (.data.state_2)
+    20000300    00000110     app.o (.data.state_3)
+    20000400    00000140     app.o (.data.state_4)
+    20000500    00000170     app.o (.data.state_5)
+    20000600    000001a0     app.o (.data.state_6)
+    20000700    000001d0     app.o (.data.state_7)
+    20000800    00000200     app.o (.data.state_8)
+    20000900    00000230     app.o (.data.state_9)
+.bss       0          20002000   00004000
+    20002000    00004000     app.o (.bss.buf)
+
+GLOBAL SYMBOLS: SORTED ALPHABETICALLY
+
+address     name
+080000000    sym_0
+080000100    sym_1
+080000200    sym_2
+080000300    sym_3
+080000400    sym_4
+080000500    sym_5
+080000600    sym_6
+080000700    sym_7
+080000800    sym_8
+080000900    sym_9
+080001000    sym_10
+080001100    sym_11
+080001200    sym_12
+080001300    sym_13
+080001400    sym_14
+080001500    sym_15
+080001600    sym_16
+080001700    sym_17
+080001800    sym_18
+080001900    sym_19
+080000000    sym_20
+080000100    sym_21
+080000200    sym_22
+080000300    sym_23
+080000400    sym_24
+080000500    sym_25
+080000600    sym_26
+080000700    sym_27
+080000800    sym_28
+080000900    sym_29
+080001000    sym_30
+080001100    sym_31
+080001200    sym_32
+080001300    sym_33
+080001400    sym_34
+080001500    sym_35
+080001600    sym_36
+080001700    sym_37
+080001800    sym_38
+080001900    sym_39
+080000000    sym_40
+080000100    sym_41
+080000200    sym_42
+080000300    sym_43
+080000400    sym_44
+080000500    sym_45
+080000600    sym_46
+080000700    sym_47
+080000800    sym_48
+080000900    sym_49
+080001000    sym_50
+080001100    sym_51
+080001200    sym_52
+080001300    sym_53
+080001400    sym_54
+080001500    sym_55
+080001600    sym_56
+080001700    sym_57
+080001800    sym_58
+080001900    sym_59
+080000000    sym_60
+080000100    sym_61
+080000200    sym_62
+080000300    sym_63
+080000400    sym_64
+080000500    sym_65
+080000600    sym_66
+080000700    sym_67
+080000800    sym_68
+080000900    sym_69
+080001000    sym_70
+080001100    sym_71
+080001200    sym_72
+080001300    sym_73
+080001400    sym_74
+080001500    sym_75
+080001600    sym_76
+080001700    sym_77
+080001800    sym_78
+080001900    sym_79

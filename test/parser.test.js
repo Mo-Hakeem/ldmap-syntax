@@ -1,0 +1,3 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const {parseLinkerMap}=require('../out/parser.js');const fx=n=>path.join(__dirname,'fixtures',n);
+for(const f of ['firmware_gnu.map','firmware_ti.map','firmware_iar.map','firmware_keil.map','firmware_msvc.map']){test('parseLinkerMap '+f,()=>{const d=parseLinkerMap(fs.readFileSync(fx(f),'utf8'));assert.ok(d.symbols.length>0);assert.ok(!d.warning);});}
+test('parseLinkerMap gnu regions',()=>{const d=parseLinkerMap(fs.readFileSync(fx('firmware_gnu.map'),'utf8'));assert.ok(d.regions.length>=2);assert.ok(d.objects.length>0);});
