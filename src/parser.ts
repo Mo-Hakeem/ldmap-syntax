@@ -70,6 +70,7 @@ export interface ParsedMap {
   archiveMembers: ArchiveMember[];
   crossRefs: CrossRefEntry[];
   discardedBytes: number;
+  warning?: string;
 }
 
 function parseHex(s: string): number {
@@ -112,7 +113,7 @@ function buildObjectSummaries(outputSections: OutputSection[]): ObjectSummary[] 
   for (const sec of outputSections) {
     if (!isAllocatableOutputSection(sec)) continue;
     for (const inp of sec.inputs) {
-      if (inp.size === 0) continue;
+      if (inp.size === 0 || inp.isFill || inp.file === '*fill*') continue;
       const bucket = classifyBucket(sec.name, inp.name);
       const key = inp.file;
       let obj = objMap.get(key);
@@ -522,6 +523,32 @@ export function parseLinkerMap(text: string): ParsedMap {
   }
   if (text.includes('Preferred load address is') || /Start\s+Length\s+Name\s+Class/.test(text)) {
     return parseMsvcMap(text.split(/\r?\n/));
+  }
+  const gnuMarkers = [
+    'Linker script and memory map',
+    'Memory Configuration',
+    'Cross Reference Table',
+    'Archive member included',
+    'As-needed library included',
+    'Allocating common symbols',
+    'Discarded input sections',
+    '/DISCARD/',
+    '.text',
+    '.data',
+    'LOAD ',
+  ];
+  if (!gnuMarkers.some((m) => text.includes(m))) {
+    return {
+      regions: [],
+      outputSections: [],
+      objects: [],
+      symbols: [],
+      discarded: [],
+      archiveMembers: [],
+      crossRefs: [],
+      discardedBytes: 0,
+      warning: 'Unsupported linker map format. Supported formats: GNU LD, TI ARM Clang, IAR ILINK, Keil/armlink, MSVC.',
+    };
   }
   const lines = text.split(/\r?\n/);
   const regions: MemoryRegion[] = [];

@@ -125,6 +125,10 @@ export function getMapWebviewContent(parsed: ParsedMap, fileName: string): strin
     background: var(--vscode-textLink-foreground, #569cd6); vertical-align: middle;
   }
   .muted { color: var(--vscode-descriptionForeground, #888); }
+  .warn-banner {
+    background: rgba(248, 81, 73, 0.14); border: 1px solid rgba(248, 81, 73, 0.45);
+    color: #f48771; padding: 6px 10px; border-radius: 4px; margin-bottom: 10px;
+  }
   .right { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; }
   .copyable { cursor: pointer; }
   .copyable:hover { text-decoration: underline; }
@@ -432,11 +436,13 @@ function render() {
   renderTabs();
   const q = searchEl.value.trim().toLowerCase();
   const hideZero = hideZeroEl.checked;
-  if (activeTab === 'overview') contentEl.innerHTML = renderOverview(q, hideZero);
-  else if (activeTab === 'objects') contentEl.innerHTML = renderObjects(q);
-  else if (activeTab === 'symbols') contentEl.innerHTML = renderSymbols(q);
-  else if (activeTab === 'discarded') contentEl.innerHTML = renderDiscarded(q);
-  else contentEl.innerHTML = renderXref(q);
+  let body;
+  if (activeTab === 'overview') body = renderOverview(q, hideZero);
+  else if (activeTab === 'objects') body = renderObjects(q);
+  else if (activeTab === 'symbols') body = renderSymbols(q);
+  else if (activeTab === 'discarded') body = renderDiscarded(q);
+  else body = renderXref(q);
+  contentEl.innerHTML = (DATA.warning ? '<div class="warn-banner mono">' + esc(DATA.warning) + '</div>' : '') + body;
 }
 
 tabsEl.addEventListener('click', (e) => {

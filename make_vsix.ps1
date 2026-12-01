@@ -27,8 +27,8 @@ $contentTypes = @'
 '@
 [System.IO.File]::WriteAllText((Join-Path $stage '[Content_Types].xml'), $contentTypes, (New-Object System.Text.UTF8Encoding $false))
 
-$vsix = Join-Path $root 'ldmap-syntax-0.4.0.vsix'
-$oldVsix = Join-Path $root 'ldmap-syntax-0.3.0.vsix'
+$vsix = Join-Path $root 'ldmap-syntax-0.5.0.vsix'
+$oldVsix = Join-Path $root 'ldmap-syntax-0.4.0.vsix'
 Remove-Item -Force $vsix,$oldVsix -ErrorAction SilentlyContinue
 
 $zip = [System.IO.Compression.ZipFile]::Open($vsix, [System.IO.Compression.ZipArchiveMode]::Create)
