@@ -1,6 +1,6 @@
 import { ParsedMap } from './parser';
 
-export function getMapWebviewContent(parsed: ParsedMap, fileName: string): string {
+export function getMapWebviewContent(parsed: ParsedMap & { ldRegions?: Record<string, { origin: number; length: number }> }, fileName: string): string {
   const payload = JSON.stringify({ fileName, ...parsed }).replace(/<\//g, '<\\/');
 
   return `<!DOCTYPE html>
@@ -250,6 +250,7 @@ function renderOverview(q, hideZero) {
           '<div class="bar-bg"><div class="bar-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
           '<div class="card-head" style="margin:0;"><span class="mono">' + fmtShort(r.used) + ' used (' + pct.toFixed(1) + '%)' + diff + '</span>' +
           '<span class="card-sub mono">' + fmtShort(free) + ' free</span></div>' +
+          (DATA.ldRegions && DATA.ldRegions[r.name] ? '<div class="card-sub mono">LD budget: ' + fmtShort(DATA.ldRegions[r.name].length) + ' @ ' + hex(DATA.ldRegions[r.name].origin) + '</div>' : '') +
         '</div>';
       }
       html += '</div>';

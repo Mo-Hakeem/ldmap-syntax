@@ -43,7 +43,9 @@
         "command": "ldmap.openAnalyzer",
         "title": "Open Linker Map Analyzer",
         "icon": "$(graph)"
-      }
+      },
+      { "command": "ldmap.setLdScript", "title": "Set Linker Script for Region Budget" },
+      { "command": "ldmap.clearLdScript", "title": "Clear Linker Script Budget" }
     ],
     "menus": {
       "editor/title": [
