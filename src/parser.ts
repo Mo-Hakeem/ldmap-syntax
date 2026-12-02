@@ -1,3 +1,5 @@
+import { demangle } from './demangle';
+
 export interface MemoryRegion {
   name: string;
   origin: number;
@@ -8,6 +10,7 @@ export interface MemoryRegion {
 
 export interface MapSymbol {
   name: string;
+  rawName?: string;
   addr: number;
   section: string;
   file: string;
@@ -511,7 +514,7 @@ function parseMsvcMap(lines: string[]): ParsedMap {
   };
 }
 
-export function parseLinkerMap(text: string): ParsedMap {
+function parseLinkerMapImpl(text: string): ParsedMap {
   if (text.includes('SECTION ALLOCATION MAP')) {
     return parseTiMap(text.split(/\r?\n/));
   }
@@ -877,4 +880,16 @@ export function parseLinkerMap(text: string): ParsedMap {
     crossRefs,
     discardedBytes,
   };
+}
+
+export function parseLinkerMap(text: string): ParsedMap {
+  const map = parseLinkerMapImpl(text);
+  for (const s of map.symbols) {
+    const d = demangle(s.name);
+    if (d !== s.name) {
+      s.rawName = s.name;
+      s.name = d;
+    }
+  }
+  return map;
 }
