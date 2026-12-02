@@ -512,13 +512,13 @@ function parseMsvcMap(lines: string[]): ParsedMap {
 }
 
 export function parseLinkerMap(text: string): ParsedMap {
-  if (text.includes('SECTION ALLOCATION MAP') || text.includes('MEMORY CONFIGURATION')) {
+  if (text.includes('SECTION ALLOCATION MAP')) {
     return parseTiMap(text.split(/\r?\n/));
   }
-  if (text.includes('*** PLACEMENT SUMMARY') || text.includes('IAR ELF Linker')) {
+  if (text.includes('*** PLACEMENT SUMMARY')) {
     return parseIarMap(text.split(/\r?\n/));
   }
-  if (text.includes('Memory Map of the image') || text.includes('ARM Linker')) {
+  if (text.includes('Memory Map of the image')) {
     return parseKeilMap(text.split(/\r?\n/));
   }
   if (text.includes('Preferred load address is') || /Start\s+Length\s+Name\s+Class/.test(text)) {
@@ -791,7 +791,7 @@ export function parseLinkerMap(text: string): ParsedMap {
       }
 
       // Input section single-line:  .text.foo   0x08000100   0x40 path/file.o
-      const inSingle = /^\s(\S+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(.+)$/.exec(raw);
+      const inSingle = /^\s+(\S+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(.+)$/.exec(raw);
       if (inSingle && currentOut && !inSingle[1].startsWith('0x')) {
         currentIn = {
           name: inSingle[1],
@@ -807,7 +807,7 @@ export function parseLinkerMap(text: string): ParsedMap {
       }
 
       // Input section wrapped line 1:  .text.very_long_section_name
-      if (/^\s(\.[A-Za-z0-9_.*-]+|COMMON)\s*$/.test(raw) && currentOut) {
+      if (/^\s+([A-Za-z0-9_.$][A-Za-z0-9_.$-]*)\s*$/.test(raw) && currentOut) {
         pendingSectionName = trimmed;
         continue;
       }
@@ -853,7 +853,7 @@ export function parseLinkerMap(text: string): ParsedMap {
   // Compute memory region usage
   for (const sec of outputSections) {
     if (!isAllocatableOutputSection(sec)) continue;
-    const isNoLoad = /(?:^\.bss|^\.noinit|zero|noinit|stack|heap)/i.test(sec.name);
+    const isNoLoad = /^(?:\.bss|\.ebss|\.noinit|\.sbss|common)(?:\.|$)/i.test(sec.name) || /(?:^|\.)(?:noinit|stack|heap)(?:\.|$)/i.test(sec.name);
     for (const r of regions) {
       if (r.name === '*default*') continue;
       const inVma = sec.addr >= r.origin && sec.addr < r.origin + r.length;

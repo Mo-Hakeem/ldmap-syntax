@@ -193,7 +193,8 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function hex(n) {
-  return '0x' + (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  if (!Number.isFinite(n)) return '-';
+  return '0x' + BigInt(Math.trunc(n)).toString(16).toUpperCase().padStart(8, '0');
 }
 function fmtBytes(n) {
   if (n >= 1048576) return n.toLocaleString() + ' B (' + (n / 1048576).toFixed(2) + ' MiB)';
