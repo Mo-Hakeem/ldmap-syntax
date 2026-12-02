@@ -317,7 +317,29 @@ function renderOverview(q, hideZero) {
     }
   }
   html += '</tbody></table>';
+  html += fillWasteHtml();
   return html;
+}
+
+function fillWasteHtml() {
+  const fills = [];
+  let total = 0;
+  for (const s of DATA.outputSections) {
+    for (const inp of (s.inputs || [])) {
+      if (inp.isFill || inp.file === '*fill*' || inp.name === '*fill*') {
+        total += inp.size;
+        fills.push({ sec: s.name, addr: inp.addr, size: inp.size });
+      }
+    }
+  }
+  if (!total) return '';
+  fills.sort((a, b) => b.size - a.size);
+  const top = fills.slice(0, 10).map(f =>
+    '<tr><td class="mono sec-name">' + esc(f.sec) + '</td><td class="num mono addr">' + hex(f.addr) + '</td><td class="num mono">' + f.size.toLocaleString() + ' B</td></tr>'
+  ).join('');
+  return '<div class="card" style="margin-top:10px;"><div class="card-title">Linker padding / *fill* waste — ' + fmtBytes(total) + ' total</div>' +
+    '<table style="margin-top:6px;"><thead><tr><th>Output Section</th><th class="num">Address</th><th class="num">Size</th></tr></thead><tbody>' + top + '</tbody></table>' +
+    (fills.length > 10 ? '<div class="muted" style="margin-top:4px;">... +' + (fills.length - 10) + ' more fill regions</div>' : '') + '</div>';
 }
 
 function renderObjects(q) {
