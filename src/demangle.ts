@@ -13,16 +13,14 @@ export function demangle(name: string): string {
   return name;
 }
 
-const SUBS: Record<string, string> = {
+const BUILTIN_SUBS: Record<string, string> = {
   St: 'std::', Sa: 'std::allocator', Sb: 'std::basic_string',
   Ss: 'std::string', Si: 'std::istream', So: 'std::ostream', Sd: 'std::iostream',
-  S_ : '', S0_ : '', S1_ : '', S2_ : '',
 };
 
 function demangleItanium(s: string): string | null {
   let i = 0;
   const n = s.length;
-  const peek = () => s[i];
   const isDigit = (c: string) => c >= '0' && c <= '9';
 
   function parseNumber(): number {
@@ -31,47 +29,50 @@ function demangleItanium(s: string): string | null {
     return v;
   }
 
-  function parseName(): string | null {
+  function parseSourceName(): string | null {
     if (i >= n) return null;
-    if (isDigit(s[i])) {
-      const len = parseNumber();
-      if (i + len > n) return null;
-      const id = s.substr(i, len);
-      i += len;
-      return id;
-    }
-    if (s[i] === 'N') {
+    if (!isDigit(s[i])) return null;
+    const len = parseNumber();
+    if (len <= 0 || i + len > n) return null;
+    const id = s.substr(i, len);
+    i += len;
+    return id;
+  }
+
+  // Parse one name component inside N...E or at top level.
+  function parseComponent(depth: number): string | null {
+    if (i >= n || depth > 32) return null;
+    const c = s[i];
+    if (isDigit(c)) return parseSourceName();
+    if (c === 'N') {
       i++;
-      let out = '';
+      const parts: string[] = [];
       while (i < n && s[i] !== 'E') {
-        const p = parseName();
+        const p = parseComponent(depth + 1);
         if (p === null) return null;
-        out += p;
+        parts.push(p);
       }
       if (i >= n || s[i] !== 'E') return null;
       i++;
-      return out;
+      return parts.join('::');
     }
-    if (s[i] === 'S') {
-      // substitution: S_, S0_..S9_, St, Sa..Sd
-      const m = /^S([0-9]*)_?/.exec(s.slice(i));
-      if (!m) return null;
-      i += m[0].length;
-      if (m[0].startsWith('St') || m[0].startsWith('Sa') || m[0].startsWith('Sb') || m[0].startsWith('Ss') || m[0].startsWith('Si') || m[0].startsWith('So') || m[0].startsWith('Sd')) {
-        // two-char builtin
-        const two = s.substr(i - m[0].length, 2);
-        return SUBS[two] ?? two;
-      }
-      return '«sub' + (m[1] || '') + '»';
+    if (c === 'S') {
+      // Builtin two-letter substitutions: St, Sa, Sb, Ss, Si, So, Sd
+      const two = s.substr(i, 2);
+      if (BUILTIN_SUBS[two] !== undefined) { i += 2; return BUILTIN_SUBS[two]; }
+      // Numbered/back-reference substitutions S_, S0_..S9_, SA_..SZ_, Ssa_..
+      // We cannot resolve arbitrary back-references in this subset; bail out
+      // so the caller keeps the original mangled name instead of «sub».
+      return null;
     }
-    if (s[i] === 'Z') return null; // local names unsupported
+    if (c === 'Z') return null; // local names unsupported
     return null;
   }
 
-  const first = parseName();
+  const first = parseComponent(0);
   if (first === null) return null;
-  if (peek() === 'I') {
-    // template args — skip balanced
+  // Skip template args I...E (balanced) and trailing qualifiers/type.
+  if (i < n && s[i] === 'I') {
     i++;
     let depth = 1;
     while (i < n && depth > 0) {
@@ -79,12 +80,12 @@ function demangleItanium(s: string): string | null {
       else if (s[i] === 'E') depth--;
       i++;
     }
+    if (depth !== 0) return null;
   }
-  // skip function type / qualifiers until end or known trailer
   return first;
 }
 
 function demangleRustV0(s: string): string | null {
-  // _R path: extremely minimal — strip prefix and return undecorated identifier chain
+  // _R is the Rust v0 mangling; too complex for this subset — keep mangled.
   return null;
 }

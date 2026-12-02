@@ -240,10 +240,12 @@ function parseTiMap(lines: string[]): ParsedMap {
           currentOut.inputs.push({ name: '*fill*', addr, size, file: '*fill*', isFill: true, symbols: [] });
         } else {
           // Match: "archive.a : member.o (.sec)" or "file.o (.sec)" or "(.common:sym)"
-          const parM = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(desc);
+          const parM = /^(.*)\s*\(([^()]*)\)\s*$/.exec(desc);
           let file = parM ? parM[1].trim() : desc;
           const secName = parM ? parM[2].trim() : currentOut.name;
-          file = file.replace(/\s+:\s+/, '(') + (file.includes(' : ') ? ')' : '');
+          if (/\s+:\s+/.test(file)) {
+            file = file.replace(/\s+:\s+/, '(') + ')';
+          }
           if (!file) file = currentOut.name;
           currentOut.inputs.push({ name: secName, addr, size, file, isFill: false, symbols: [] });
         }
@@ -253,10 +255,10 @@ function parseTiMap(lines: string[]): ParsedMap {
 
     if (phase === 'symbols') {
       if (/^address\s+name/i.test(trimmed)) continue;
-      const symM = /^\s*([0-9a-fA-F]{8,16})\s+(\S+)\s*$/.exec(raw);
+      const symM = /^\s*([0-9a-fA-F]{8,16})\s+(.+?)\s*$/.exec(raw);
       if (symM) {
         const addr = parseHex(symM[1]);
-        const name = symM[2];
+        const name = symM[2].trim();
         const sec = outputSections.find((s) => s.size > 0 && addr >= s.addr && addr < s.addr + s.size);
         symbols.push({
           name,
@@ -335,7 +337,7 @@ function parseIarMap(lines: string[]): ParsedMap {
         continue;
       }
       // Input section: .text  ro code  0x08000180  0x1200  main.o [1]
-      const inM = /^\s*(\S+)\s+(ro code|ro data|const|rw data|zero|uninit|inited)\s+(0x[0-9a-fA-F']+)\s+(0x[0-9a-fA-F']+)\s+(.+)$/i.exec(raw);
+      const inM = /^\s*(\S+)\s+(ro code|ro data|ro|const|rw data|rw|noinit|zero|uninit|inited)\s+(0x[0-9a-fA-F']+)\s+(0x[0-9a-fA-F']+)\s+(.+)$/i.exec(raw);
       if (inM) {
         const addr = parseHexClean(inM[3]);
         const size = parseHexClean(inM[4]);
@@ -365,12 +367,12 @@ function parseIarMap(lines: string[]): ParsedMap {
     }
 
     if (phase === 'entry') {
-      const symM = /^\s*(\S+)\s+(0x[0-9a-fA-F']+)\s+(0x[0-9a-fA-F']+)?\s+(?:Code|Data)\s+\S+\s+(.+)$/i.exec(raw);
+      const symM = /^\s*(.+?)\s+(0x[0-9a-fA-F']+)\s+(0x[0-9a-fA-F']+)?\s+(?:Code|Data)\s+\S+\s+(.+)$/i.exec(raw);
       if (symM) {
         const addr = parseHexClean(symM[2]);
         const size = symM[3] ? parseHexClean(symM[3]) : 0;
         const file = symM[4].replace(/\s+\[\d+\]\s*$/, '').trim();
-        symbols.push({ name: symM[1], addr, size, section: '', file });
+        symbols.push({ name: symM[1].trim(), addr, size, section: '', file });
       }
     }
   }
@@ -424,13 +426,16 @@ function parseKeilMap(lines: string[]): ParsedMap {
         const lma = parseHex(execM[3]);
         const size = parseHex(execM[4]);
         const max = parseHex(execM[5]);
-        regions.push({ name: execM[1], origin, length: max, attributes: '', used: size });
+        // Keil "Max" is a max address; 0xffffffff (and near-top values) are
+        // sentinel/unbounded, so fall back to the region size.
+        const length = max >= 0xfffffff0 ? size : Math.max(0, max - origin + 1);
+        regions.push({ name: execM[1], origin, length, attributes: '', used: size });
         currentOut = { name: execM[1], addr: origin, size, lma: lma !== origin ? lma : undefined, region: execM[1], inputs: [] };
         outputSections.push(currentOut);
         continue;
       }
       // Input: 0x08000188   0x08000188   0x00000008   Code   RO   1234  * .text  main.o
-      const inM = /^\s*(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(Code|Data|Zero)\s+(RO|RW|ZI)\s+\d+\s+\*?\s*(\S+)\s+(.+)$/i.exec(raw);
+      const inM = /^\s*(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(Code|Data|Zero|XO)\s+(RO|RW|ZI|XO|Ven|AT|PI)\s+\d+\s+\*?\s*(\S+)\s+(.+)$/i.exec(raw);
       if (inM && currentOut) {
         currentOut.inputs.push({
           name: inM[6],
@@ -478,6 +483,7 @@ function parseKeilMap(lines: string[]): ParsedMap {
 function parseMsvcMap(lines: string[]): ParsedMap {
   const outputSections: OutputSection[] = [];
   const symbols: MapSymbol[] = [];
+  const sectionIndex = new Map<string, number>();
   let baseAddr = 0;
 
   for (const raw of lines) {
@@ -490,9 +496,13 @@ function parseMsvcMap(lines: string[]): ParsedMap {
     // Section: 0001:00000000 00012340H .text$mn                CODE
     const secM = /^\s*([0-9a-fA-F]{4}):([0-9a-fA-F]{8})\s+([0-9a-fA-F]+)H\s+(\S+)\s+(\S+)/i.exec(raw);
     if (secM) {
-      const addr = baseAddr + parseHex(secM[2]);
+      // PE section index (secM[1]) selects a distinct section; offsets are
+      // section-relative so identical offsets across indices would collide.
+      const idx = sectionIndex.get(secM[1]) ?? sectionIndex.size;
+      sectionIndex.set(secM[1], idx);
+      const addr = baseAddr + parseHex(secM[2]) + idx * 0x100000000;
       const size = parseHex(secM[3]);
-      outputSections.push({ name: secM[4], addr, size, region: secM[5], inputs: [] });
+      outputSections.push({ name: secM[4], addr, size, region: `${secM[1]}:${secM[5]}`, inputs: [] });
       continue;
     }
     // Public symbol: 0001:00000010    _main                         0000000140001010 f     main.obj
@@ -505,7 +515,7 @@ function parseMsvcMap(lines: string[]): ParsedMap {
   return {
     regions: [],
     outputSections,
-    objects: [],
+    objects: buildObjectSummaries(outputSections),
     symbols,
     discarded: [],
     archiveMembers: [],
@@ -749,8 +759,9 @@ function parseLinkerMapImpl(text: string): ParsedMap {
             inputs: [],
           };
           outputSections.push(currentOut);
-        } else if (!raw.includes('=')) {
-          // Wrapped output section name on its own line
+        } else if (!raw.includes('=') && !/[(){};=]/.test(trimmed)) {
+          // Wrapped output section name on its own line (skip directives like
+          // PROVIDE/ASSERT that reach column 0 without '=').
           pendingSectionName = trimmed;
           currentOut = {
             name: trimmed,
@@ -810,7 +821,7 @@ function parseLinkerMapImpl(text: string): ParsedMap {
       }
 
       // Input section wrapped line 1:  .text.very_long_section_name
-      if (/^\s+([A-Za-z0-9_.$][A-Za-z0-9_.$-]*)\s*$/.test(raw) && currentOut) {
+      if (/^\s+([A-Za-z0-9_.$@:+*~-][A-Za-z0-9_.$@:+*~-]*)\s*$/.test(raw) && currentOut) {
         pendingSectionName = trimmed;
         continue;
       }
@@ -835,7 +846,7 @@ function parseLinkerMapImpl(text: string): ParsedMap {
       }
 
       // Symbol line inside an input section:                 0x08000100                Reset_Handler
-      const symM = /^\s{4,}(0x[0-9a-fA-F]+)\s+([A-Za-z_.$][A-Za-z0-9_.$]*)\s*$/.exec(raw);
+      const symM = /^\s{4,}(0x[0-9a-fA-F]+)\s+(.+?)\s*$/.exec(raw);
       if (symM && currentOut) {
         const addr = parseHex(symM[1]);
         const name = symM[2];
