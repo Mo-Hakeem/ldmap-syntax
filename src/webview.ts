@@ -432,6 +432,30 @@ function renderXref(q) {
   return html;
 }
 
+function baselineDiffHtml() {
+  const secNow = new Set(DATA.outputSections.map(s => s.name));
+  const secBase = new Set((BASE.outputSections || []).map(s => s.name));
+  const addedSecs = [...secNow].filter(n => !secBase.has(n));
+  const removedSecs = [...secBase].filter(n => !secNow.has(n));
+  const objNow = new Set(DATA.objects.map(o => o.file));
+  const objBase = new Set((BASE.objects || []).map(o => o.file));
+  const addedObjs = [...objNow].filter(n => !objBase.has(n));
+  const removedObjs = [...objBase].filter(n => !objNow.has(n));
+  if (!addedSecs.length && !removedSecs.length && !addedObjs.length && !removedObjs.length) {
+    return '<div class="muted" style="margin-top:10px;">Baseline: no added/removed sections or objects.</div>';
+  }
+  const list = (title, items, color) =>
+    '<div style="min-width:220px;"><div class="card-title">' + title + '</div><ul style="margin:4px 0;padding-left:18px;max-height:180px;overflow:auto;">' +
+    items.map(i => '<li class="mono" style="color:' + color + ';font-size:11px;">' + esc(i) + '</li>').join('') + '</ul></div>';
+  return '<div class="card" style="margin-top:10px;"><div class="card-title">Baseline diff vs ' + esc(BASE.fileName) + '</div>' +
+    '<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:6px;">' +
+    list('Added sections (' + addedSecs.length + ')', addedSecs, '#3fb950') +
+    list('Removed sections (' + removedSecs.length + ')', removedSecs, '#f85149') +
+    list('Added objects (' + addedObjs.length + ')', addedObjs, '#3fb950') +
+    list('Removed objects (' + removedObjs.length + ')', removedObjs, '#f85149') +
+    '</div></div>';
+}
+
 function render() {
   titleEl.textContent = DATA.fileName;
   renderTabs();
@@ -443,7 +467,7 @@ function render() {
   else if (activeTab === 'symbols') body = renderSymbols(q);
   else if (activeTab === 'discarded') body = renderDiscarded(q);
   else body = renderXref(q);
-  contentEl.innerHTML = (DATA.warning ? '<div class="warn-banner mono">' + esc(DATA.warning) + '</div>' : '') + body;
+  contentEl.innerHTML = (DATA.warning ? '<div class="warn-banner mono">' + esc(DATA.warning) + '</div>' : '') + body + (BASE ? baselineDiffHtml() : '');
 }
 
 tabsEl.addEventListener('click', (e) => {
