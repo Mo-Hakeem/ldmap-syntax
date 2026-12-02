@@ -142,6 +142,10 @@ export function getMapWebviewContent(parsed: ParsedMap, fileName: string): strin
     border-radius: 3px; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity 0.15s;
   }
   #toast.show { opacity: 1; }
+  .treemap { display:flex; flex-wrap:wrap; gap:3px; height:460px; overflow:auto; align-content:flex-start; }
+  .tm-box { border-radius:3px; padding:4px 6px; font-size:10px; color:#fff; overflow:hidden; min-width:56px; height:110px; display:flex; flex-direction:column; justify-content:space-between; }
+  .tm-box .tm-name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tm-box .tm-sub { opacity:0.85; font-size:9px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -210,6 +214,7 @@ function fmtShort(n) {
 function renderTabs() {
   const tabs = [
     { id: 'overview', label: 'Memory & Sections', count: DATA.outputSections.length },
+    { id: 'treemap', label: 'Treemap', count: DATA.outputSections.length },
     { id: 'objects', label: 'Object Files', count: DATA.objects.length },
     { id: 'symbols', label: 'Symbols', count: DATA.symbols.length },
     { id: 'discarded', label: 'Discarded', count: DATA.discarded.length },
@@ -478,6 +483,27 @@ function baselineDiffHtml() {
     '</div></div>';
 }
 
+function renderTreemap(q) {
+  const secs = DATA.outputSections
+    .filter(s => s.size > 0 && (!q || s.name.toLowerCase().includes(q) || (s.region || '').toLowerCase().includes(q)))
+    .slice()
+    .sort((a, b) => b.size - a.size);
+  if (!secs.length) return '<div class="muted">No sections to display.</div>';
+  const shown = secs.slice(0, 300);
+  const total = shown.reduce((a, s) => a + s.size, 0) || 1;
+  const palette = ['#569cd6','#c586c0','#4ec9b0','#dcdcaa','#ce9178','#6a9955','#9cdcfe','#d16969','#b5cea8','#808080'];
+  const boxes = shown.map((s, i) => {
+    const pct = (s.size / total * 100).toFixed(2);
+    const regCol = s.region ? palette[[...new Set(DATA.outputSections.map(x => x.region).filter(Boolean))].indexOf(s.region) % palette.length] : palette[i % palette.length];
+    return '<div class="tm-box" style="flex-grow:' + s.size + ';background:' + regCol + ';" title="' + esc(s.name) + ' — ' + fmtBytes(s.size) + ' @ ' + hex(s.addr) + (s.region ? ' [' + esc(s.region) + ']' : '') + '">' +
+      '<span class="tm-name">' + esc(s.name) + '</span>' +
+      '<span class="tm-sub">' + fmtBytes(s.size) + ' (' + pct + '%)</span>' +
+    '</div>';
+  }).join('');
+  return '<div class="muted" style="margin-bottom:6px;">Area ∝ section size, colored by memory region. ' + (secs.length > shown.length ? 'Showing top ' + shown.length + ' of ' + secs.length.toLocaleString() + '.' : '') + '</div>' +
+    '<div class="treemap">' + boxes + '</div>';
+}
+
 function render() {
   titleEl.textContent = DATA.fileName;
   renderTabs();
@@ -487,6 +513,7 @@ function render() {
   if (activeTab === 'overview') body = renderOverview(q, hideZero);
   else if (activeTab === 'objects') body = renderObjects(q);
   else if (activeTab === 'symbols') body = renderSymbols(q);
+  else if (activeTab === 'treemap') body = renderTreemap(q);
   else if (activeTab === 'discarded') body = renderDiscarded(q);
   else body = renderXref(q);
   contentEl.innerHTML = (DATA.warning ? '<div class="warn-banner mono">' + esc(DATA.warning) + '</div>' : '') + body + (BASE ? baselineDiffHtml() : '');
